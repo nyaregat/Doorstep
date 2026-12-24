@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import {
   reviewCategoryAction,
+  reviewProviderAction,
   reviewPrivacyRequestAction,
   reviewTrustReportAction,
   reviewVerificationAction,
@@ -73,6 +74,19 @@ export type AuditEventRow = {
   created_at: string;
 };
 
+export type AdminOverview = {
+  customers: number;
+  providers: number;
+  provider_profiles: number;
+  pending_provider_profiles: number;
+  approved_provider_profiles: number;
+  total_bookings: number;
+  active_bookings: number;
+  completed_bookings: number;
+  cancelled_bookings: number;
+  open_reports: number;
+};
+
 export function ComplianceDashboardClient({
   adminEmail,
   hasError,
@@ -86,6 +100,9 @@ export function ComplianceDashboardClient({
   privacyRequests,
   trustReports,
   auditEvents,
+  overview,
+  providerQueue,
+  providerQueueError,
 }: {
   adminEmail: string;
   hasError: boolean;
@@ -99,6 +116,9 @@ export function ComplianceDashboardClient({
   privacyRequests: PrivacyRequestRow[];
   trustReports: TrustReportRow[];
   auditEvents: AuditEventRow[];
+  overview: AdminOverview | null;
+  providerQueue: Array<{ provider_id: string; business_name: string; category_name: string | null; status: string; eligible_credentials: boolean }>;
+  providerQueueError: boolean;
 }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -110,6 +130,7 @@ export function ComplianceDashboardClient({
 
   const navItems: DashboardNavItem[] = [
     { id: 'overview', label: 'Overview & Audit', icon: 'overview' },
+    { id: 'providers', label: 'Provider approvals', icon: 'verifications' },
     { id: 'categories', label: 'Category Gates', icon: 'shield', badge: approvedCategoriesCount },
     { id: 'verifications', label: 'Credential Queue', icon: 'verifications', badge: pendingVerifications },
     { id: 'privacy', label: 'Privacy Requests', icon: 'privacy', badge: openPrivacy },
@@ -194,7 +215,48 @@ export function ComplianceDashboardClient({
               <strong className="ds-kpi-val tabular-nums">{openReports}</strong>
               <span className="ds-kpi-sub">{trustReports.length} total reports</span>
             </div>
+
+            {overview && (
+              <>
+                <div className="ds-card ds-kpi-card">
+                  <div className="ds-kpi-top"><span>Registered Customers</span></div>
+                  <strong className="ds-kpi-val tabular-nums">{overview.customers}</strong>
+                  <span className="ds-kpi-sub">Customer profiles</span>
+                </div>
+                <div className="ds-card ds-kpi-card">
+                  <div className="ds-kpi-top"><span>Registered Providers</span></div>
+                  <strong className="ds-kpi-val tabular-nums">{overview.providers}</strong>
+                  <span className="ds-kpi-sub">{overview.approved_provider_profiles} approved profiles</span>
+                </div>
+                <div className="ds-card ds-kpi-card">
+                  <div className="ds-kpi-top"><span>Provider Review Queue</span></div>
+                  <strong className="ds-kpi-val tabular-nums">{overview.pending_provider_profiles}</strong>
+                  <span className="ds-kpi-sub">{overview.provider_profiles} total provider profiles</span>
+                </div>
+                <div className="ds-card ds-kpi-card">
+                  <div className="ds-kpi-top"><span>Total Bookings</span></div>
+                  <strong className="ds-kpi-val tabular-nums">{overview.total_bookings}</strong>
+                  <span className="ds-kpi-sub">{overview.active_bookings} active requests</span>
+                </div>
+                <div className="ds-card ds-kpi-card">
+                  <div className="ds-kpi-top"><span>Completed Jobs</span></div>
+                  <strong className="ds-kpi-val tabular-nums">{overview.completed_bookings}</strong>
+                  <span className="ds-kpi-sub">{overview.cancelled_bookings} cancelled</span>
+                </div>
+                <div className="ds-card ds-kpi-card">
+                  <div className="ds-kpi-top"><span>Open Trust Cases</span></div>
+                  <strong className="ds-kpi-val tabular-nums">{overview.open_reports}</strong>
+                  <span className="ds-kpi-sub">Safety reports requiring review</span>
+                </div>
+              </>
+            )}
           </section>
+
+          {!overview && (
+            <p className="ds-alert ds-alert-error" role="alert">
+              Marketplace totals are unavailable. Check that the admin overview migration has been applied.
+            </p>
+          )}
 
           <section className="ds-card ds-panel">
             <div>
@@ -234,6 +296,33 @@ export function ComplianceDashboardClient({
             )}
           </section>
         </>
+      )}
+
+      {activeTab === 'providers' && (
+        <section className="ds-request-list" aria-label="Provider approvals">
+          <h2>Provider approvals</h2>
+          <p className="ds-muted">Review each provider after the category and required credentials have been checked.</p>
+          {providerQueueError && <p role="alert" className="ds-alert ds-alert-error">The provider queue is unavailable. Check the latest migration.</p>}
+          {!providerQueueError && providerQueue.length === 0 && <EmptyState title="No provider applications" description="Registered providers will appear here for review." />}
+          {providerQueue.map((provider) => (
+            <article className="ds-card ds-request-card" key={provider.provider_id}>
+              <h3>{provider.business_name}</h3>
+              <p className="ds-muted">{provider.category_name || 'No category'} · {provider.status.replaceAll('_', ' ')} · {provider.eligible_credentials ? 'Category requirements met' : 'Category requirements incomplete'}</p>
+              <form action={reviewProviderAction} className="ds-actions-row">
+                <input type="hidden" name="provider_id" value={provider.provider_id} />
+                <label className="ds-field">Decision
+                  <select className="ds-select" name="status" defaultValue="under_review">
+                    <option value="under_review">Under review</option>
+                    <option value="approved" disabled={!provider.eligible_credentials}>Approve</option>
+                    <option value="rejected">Reject</option>
+                    <option value="suspended">Suspend</option>
+                  </select>
+                </label>
+                <button className="ds-btn ds-btn-primary" type="submit">Record decision</button>
+              </form>
+            </article>
+          ))}
+        </section>
       )}
 
       {activeTab === 'categories' && (

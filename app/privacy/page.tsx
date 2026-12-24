@@ -51,13 +51,12 @@ export default async function PrivacyPage({
       <section className="ds-card ds-prose-card">
         <span className="ds-eyebrow">
           <Lock size={14} aria-hidden="true" />
-          Privacy information · pre-launch draft
+          Privacy information
         </span>
         <h1>Your information &amp; privacy rights</h1>
         <p className="ds-muted">
-          This notice describes the Doorstep prototype as it operates today. It is not a final statutory compliance
-          statement; controller, processor, lawful-basis, retention, vendor-transfer, and ODPC registration details remain
-          under Kenyan legal review prior to public launch.
+          This notice describes how Doorstep processes account and marketplace information. Controller, processor,
+          lawful-basis, retention, vendor-transfer and registration details are governed by applicable Kenyan law.
         </p>
 
         <div className="ds-prose-section">
@@ -69,7 +68,7 @@ export default async function PrivacyPage({
             participant messages.
           </p>
           <p>
-            Doorstep does not collect online payments or identity-document images in this release. Do not include
+            Doorstep does not collect online payments or identity-document images. Do not include
             national ID numbers, passwords, or sensitive health information in profiles or message threads.
           </p>
         </div>
@@ -86,9 +85,9 @@ export default async function PrivacyPage({
         <div className="ds-prose-section">
           <h2>Storage &amp; retention review</h2>
           <p>
-            Account and marketplace records are stored in the configured Supabase project. Final hosting region,
-            sub-processor disclosures, cross-border safeguards, and retention schedules must be approved before live
-            commercial operations begin.
+            Account and marketplace records are stored in the configured Supabase project. Hosting region,
+            sub-processor disclosures, cross-border safeguards, and retention schedules are governed by applicable Kenyan
+            law.
           </p>
         </div>
 

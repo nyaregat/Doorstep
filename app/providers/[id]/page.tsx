@@ -1,8 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
-import { ArrowLeft, Briefcase, CalendarClock, Flag, MapPin } from 'lucide-react';
+import { ArrowLeft, Briefcase, Flag, MapPin } from 'lucide-react';
 import { getSampleProvider } from '@/lib/marketplace-data';
 import { formatKenyanDateTime, getCategoryImage } from '@/lib/kenya';
 import { createClient } from '@/lib/supabase/server';
@@ -35,135 +35,7 @@ type LiveReview = { id: string; rating: number; comment: string; created_at: str
 export default async function ProviderProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sample = getSampleProvider(id);
-
-  if (sample) {
-    const demoServices = [
-      {
-        id: 'sample-svc-1',
-        name: `${sample.category} diagnostic & quick visit`,
-        description: `Standard inspection and minor ${sample.category.toLowerCase()} work within ${sample.location}.`,
-        starting_price: sample.startingPrice,
-        currency: 'KES',
-      },
-      {
-        id: 'sample-svc-2',
-        name: `Standard ${sample.category.toLowerCase()} service`,
-        description: 'Full single-session repair, installation, or servicing (materials quoted separately).',
-        starting_price: sample.startingPrice * 2,
-        currency: 'KES',
-      },
-      {
-        id: 'sample-svc-3',
-        name: `Comprehensive project package`,
-        description: 'Multi-day or larger residential/commercial scope with written estimate.',
-        starting_price: sample.startingPrice * 4,
-        currency: 'KES',
-      },
-    ];
-
-    const sampleGallery: GalleryItem[] = [
-      { id: 's1', url: sample.image, caption: `${sample.category} craft showcase (Sample)` },
-      { id: 's2', url: '/images/hero-secondary.jpg', caption: 'On-site client consultation (Sample)' },
-    ];
-
-    return (
-      <main className="ds-container ds-profile-page">
-        <Link className="ds-back-link" href="/browse">
-          <ArrowLeft size={15} aria-hidden="true" />
-          Back to services
-        </Link>
-
-        <header className="ds-card ds-profile-hero">
-          <div className="ds-profile-identity">
-            <div className="ds-profile-avatar">
-              <Image
-                src={sample.image}
-                alt={`${sample.businessName} category photography`}
-                fill
-                sizes="80px"
-                style={{ objectFit: 'cover' }}
-              />
-            </div>
-            <div style={{ display: 'grid', gap: 6 }}>
-              <div className="ds-actions-row">
-                <Badge tone="navy">{sample.category}</Badge>
-                <Badge tone="amber">Sample profile</Badge>
-              </div>
-              <h1 style={{ fontSize: 'clamp(1.6rem, 3.2vw, 2.3rem)' }}>{sample.businessName}</h1>
-              <div className="ds-actions-row ds-muted" style={{ fontSize: '0.92rem' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <MapPin size={15} aria-hidden="true" />
-                  {sample.location}
-                </span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                  <Briefcase size={15} aria-hidden="true" />
-                  {sample.experienceLabel}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="ds-actions-row">
-            <SaveProviderButton providerId={sample.id} initialSaved={false} canSave={false} />
-            <Link className="ds-btn ds-btn-ghost ds-btn-sm" href="/report">
-              <Flag size={14} aria-hidden="true" />
-              Report
-            </Link>
-          </div>
-        </header>
-
-        <ProviderProfileInteractive
-          mode="sample"
-          category={sample.category}
-          location={sample.location}
-          services={demoServices}
-          mainBeforeBooking={
-            <section className="ds-card ds-profile-block">
-              <h2>About {sample.name}</h2>
-              <p>{sample.about}</p>
-              <p className="ds-muted">{sample.categoryDescription}</p>
-              <div className="ds-skills-list">
-                {sample.skills.map((skill) => (
-                  <Badge key={skill} tone="neutral">
-                    {skill}
-                  </Badge>
-                ))}
-              </div>
-            </section>
-          }
-          asideAboveBooking={
-            <section className="ds-card ds-profile-block">
-              <h2>Availability</h2>
-              <p style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CalendarClock size={17} aria-hidden="true" />
-                <span>{sample.availability}</span>
-              </p>
-              <p className="ds-muted" style={{ fontSize: '0.84rem' }}>
-                Illustrative schedule only; connect a live profile to view weekly EAT hours.
-              </p>
-            </section>
-          }
-          asideBelowBooking={
-            <>
-              <section className="ds-card ds-profile-block">
-                <h2>Portfolio gallery</h2>
-                <PortfolioLightbox items={sampleGallery} businessName={sample.businessName} />
-                <p className="ds-muted" style={{ fontSize: '0.84rem' }}>
-                  Sample photography shown for demonstration. Live providers upload private portfolio photos from their
-                  dashboard.
-                </p>
-              </section>
-
-              <section className="ds-card ds-profile-block">
-                <h2>Customer reviews</h2>
-                <p className="ds-muted">No real customer reviews are attached to illustrative sample profiles.</p>
-              </section>
-            </>
-          }
-        />
-      </main>
-    );
-  }
+  if (sample) redirect('/browse');
 
   if (!hasSupabasePublicConfig()) notFound();
 
@@ -328,7 +200,6 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
       </header>
 
       <ProviderProfileInteractive
-        mode="live"
         category={categoryName}
         location={profile.location}
         services={services}

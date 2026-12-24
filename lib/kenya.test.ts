@@ -15,16 +15,29 @@ describe('Kenyan market utilities', () => {
     expect(formatCurrency(0, 'USD')).toBe('USD 0');
   });
 
-  it('provides all 12 homepage categories with valid image paths and browse links', () => {
-    expect(HOMEPAGE_CATEGORIES).toHaveLength(12);
+  it('provides the 8 homepage categories with valid image paths and browse links', () => {
+    expect(HOMEPAGE_CATEGORIES).toHaveLength(8);
+    expect(HOMEPAGE_CATEGORIES.map((cat) => cat.displayName)).toEqual([
+      'Plumbing',
+      'Electrical',
+      'Carpentry',
+      'Masonry',
+      'Cleaning',
+      'Moving',
+      'Gardening',
+      'General help',
+    ]);
     expect(HOMEPAGE_CATEGORIES.every((cat) => cat.image.startsWith('/images/cat-'))).toBe(true);
     expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[0])).toBe('/browse?category=Plumbing');
-    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[11])).toBe('/browse');
+    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[3])).toBe('/browse?q=masonry');
+    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[7])).toBe('/browse?q=general+help');
   });
 
   it('maps catalog category names to authentic image paths and Kenyan locations', () => {
     expect(getCategoryImage('Plumbing')).toBe('/images/cat-plumbing.jpg');
     expect(getCategoryImage('IT support')).toBe('/images/cat-technology.jpg');
+    expect(getCategoryImage('Masonry')).toBe('/images/cat-construction.jpg');
+    expect(getCategoryImage('General help')).toBe('/images/cat-home-repairs.jpg');
     expect(getCategoryImage('Unknown')).toBe('/images/cat-other.jpg');
     expect(KENYAN_LOCATIONS.some((loc) => loc.includes('Westlands'))).toBe(true);
   });

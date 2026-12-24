@@ -21,6 +21,19 @@ function finish(ok: boolean, kind: string) {
   redirect(`/dashboard/compliance?${kind}=${ok ? 'saved' : 'error'}`);
 }
 
+export async function reviewProviderAction(formData: FormData) {
+  const id = String(formData.get('provider_id') || '');
+  const status = String(formData.get('status') || '');
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !['under_review', 'approved', 'rejected', 'suspended'].includes(status)) finish(false, 'provider');
+  const { supabase } = await adminClient();
+  const { error } = await supabase.rpc('review_provider_approval', { p_provider_id: id, p_status: status });
+  if (!error) {
+    revalidatePath('/');
+    revalidatePath('/browse');
+  }
+  finish(!error, 'provider');
+}
+
 export async function reviewCategoryAction(formData: FormData) {
   const id = String(formData.get('category_id') || '');
   const state = String(formData.get('state') || '');

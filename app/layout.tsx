@@ -3,8 +3,6 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/figtree';
 import './globals.css';
 import { ThemeProvider } from './theme-provider';
-import { PrelaunchBanner } from './prelaunch-banner';
-import { isLaunchGateEnabled } from '@/lib/launch-gate';
 import { MotionProvider } from '@/components/motion';
 import { ToastProvider } from '@/components/ui/toast';
 import { SiteHeader } from '@/components/site-header';
@@ -23,7 +21,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <ThemeProvider>
           <MotionProvider>
             <ToastProvider>
-              {isLaunchGateEnabled() && <PrelaunchBanner />}
               <SiteHeader />
               {children}
               <SiteFooter />

@@ -254,7 +254,7 @@ export function AuthForm({
             <p className="ds-muted" style={{ fontSize: '0.84rem' }}>
               We’ll email you a verification link before you can sign in. Read our{' '}
               <Link href="/privacy" style={{ textDecoration: 'underline' }}>
-                pre-launch privacy information
+                privacy information
               </Link>
               .
             </p>

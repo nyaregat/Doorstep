@@ -10,6 +10,7 @@ import {
   HardHat,
   Paintbrush,
   Scissors,
+  Sprout,
   Sparkles,
   Truck,
   Wrench,
@@ -30,6 +31,7 @@ const ICONS = {
   Cpu,
   HardHat,
   Camera,
+  Sprout,
 } as const;
 
 export function CategoryCard({ category }: { category: HomepageCategory }) {

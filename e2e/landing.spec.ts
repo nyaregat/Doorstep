@@ -23,9 +23,9 @@ for (const width of [320, 390, 820, 1440]) {
       }, theme);
       await page.reload();
       await expect(
-        page.getByRole('heading', { name: 'Your next great service is just a doorstep away.' }),
+        page.getByRole('heading', { name: 'Find trusted help for everything your home needs.' }),
       ).toBeVisible();
-      await expect(page.getByRole('status').filter({ hasText: 'Pre-launch:' })).toBeVisible();
+      await expect(page.getByText(/pre-launch|coming soon|under construction|early access/i)).toHaveCount(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
       // Ensure above-the-fold and rendered images load without errors.

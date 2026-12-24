@@ -83,7 +83,7 @@ export function SiteFooter() {
 
         <div className="ds-footer-bottom">
           <span>© 2026 Doorstep Marketplace · Kenya</span>
-          <span>Sample listings are clearly labeled for preview purposes; live ratings &amp; checks require real records.</span>
+          <span>Live ratings and verification badges require real records.</span>
         </div>
       </div>
     </footer>

@@ -15,7 +15,7 @@ export type ProfessionalCardData = {
   category: string;
   price: number;
   currency: string;
-  source: 'live' | 'sample';
+  source: 'live';
   imageUrl?: string;
   verified?: boolean;
   rating?: number | null;
@@ -38,11 +38,7 @@ export function ProfessionalCard({ item }: { item: ProfessionalCardData }) {
           style={{ objectFit: 'cover' }}
         />
         <div className="ds-pro-media-badges">
-          {item.source === 'sample' ? (
-            <Badge tone="amber">Sample listing</Badge>
-          ) : (
-            <Badge tone="navy">Live provider</Badge>
-          )}
+          <Badge tone="navy">Live provider</Badge>
           {item.source === 'live' && item.verified === true && <VerifiedBadge />}
         </div>
       </div>

@@ -21,30 +21,15 @@ test.describe('Doorstep marketplace discovery & profile flows', () => {
     expect(errors).toEqual([]);
   });
 
-  test('provider profile supports service selection, portfolio lightbox, and booking preview', async ({ page }) => {
+  test('sample provider URLs redirect to the live marketplace directory', async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text());
     });
 
-    await page.goto('/browse');
-    await page.getByRole('link', { name: /View Profile/i }).first().click();
-    await expect(page).toHaveURL(/\/providers\/sample-/);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-
-    // Open and close portfolio lightbox
-    await page.getByRole('button', { name: /View portfolio image 1/i }).click();
-    await expect(page.getByRole('dialog', { name: 'Portfolio image viewer' })).toBeVisible();
-    await page.getByRole('button', { name: 'Close image viewer' }).click();
-    await expect(page.getByRole('dialog', { name: 'Portfolio image viewer' })).toBeHidden();
-
-    // Submit preview booking request
-    await page.getByRole('tab', { name: 'Request a Quote' }).click();
-    await page.locator('#request-form input[type="date"]').fill('2027-06-15');
-    await page.locator('#request-form input[list]').fill('Kilimani, Nairobi');
-    await page.locator('#request-form textarea').fill('Need inspection and repair for kitchen mixer tap.');
-    await page.getByRole('button', { name: 'Preview quote request' }).click();
-    await expect(page.getByText(/Preview only:/)).toBeVisible();
+    await page.goto('/providers/sample-0-0');
+    await expect(page).toHaveURL(/\/browse$/);
+    await expect(page.getByRole('heading', { name: 'Browse services & professionals' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 

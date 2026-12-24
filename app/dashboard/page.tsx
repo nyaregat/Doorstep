@@ -16,7 +16,7 @@ export default async function DashboardIndexPage() {
           </p>
           <div className="ds-actions-row">
             <Link className="ds-btn ds-btn-primary" href="/browse">
-              Explore sample marketplace
+              Explore the marketplace
             </Link>
             <Link className="ds-btn ds-btn-ghost" href="/">
               Back to home

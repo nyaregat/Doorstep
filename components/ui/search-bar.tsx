@@ -29,7 +29,14 @@ export function SearchBar({
   }
 
   return (
-    <form className="ds-search-bar" onSubmit={handleSubmit} role="search" aria-label="Search local services">
+    <form
+      className="ds-search-bar"
+      action="/browse"
+      method="get"
+      onSubmit={handleSubmit}
+      role="search"
+      aria-label="Search local services"
+    >
       <div className="ds-search-field">
         <Search size={18} aria-hidden="true" />
         <label className="sr-only" htmlFor={compact ? 'search-service-compact' : 'search-service'}>
@@ -37,7 +44,7 @@ export function SearchBar({
         </label>
         <input
           id={compact ? 'search-service-compact' : 'search-service'}
-          name="service"
+          name="q"
           list="ds-service-suggestions"
           placeholder="What service do you need?"
           value={service}
