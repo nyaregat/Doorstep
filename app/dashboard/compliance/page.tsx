@@ -31,7 +31,7 @@ export default async function ComplianceDashboard({
   const access = await supabase.rpc('is_compliance_admin');
   if (access.error || !access.data) redirect('/dashboard');
 
-  const [categoryResult, verificationResult, verificationReviewResult, privacyResult, reportResult, auditResult] =
+  const [categoryResult, verificationResult, verificationReviewResult, privacyResult, reportResult, auditResult, overviewResult, providerQueue] =
     await Promise.all([
       supabase
         .from('category_compliance')
@@ -60,6 +60,8 @@ export default async function ComplianceDashboard({
         .select('id,actor_id,event_kind,record_id,from_state,to_state,created_at')
         .order('created_at', { ascending: false })
         .limit(25),
+      supabase.rpc('get_admin_overview'),
+      supabase.rpc('get_provider_review_queue'),
     ]);
 
   const verificationRows = (verificationResult.data || []) as WorkerVerificationRow[];
@@ -86,9 +88,27 @@ export default async function ComplianceDashboard({
       reviews={(verificationReviewResult.data || []) as VerificationReviewHistory[]}
       reviewHistoryError={Boolean(verificationReviewResult.error)}
       evidenceLinks={evidenceLinks}
+      providerQueue={(providerQueue.data || []) as Array<{ provider_id: string; business_name: string; category_name: string | null; status: string; eligible_credentials: boolean }>}
+      providerQueueError={Boolean(providerQueue.error)}
       privacyRequests={(privacyResult.data || []) as PrivacyRequestRow[]}
       trustReports={(reportResult.data || []) as TrustReportRow[]}
       auditEvents={(auditResult.data || []) as AuditEventRow[]}
+      overview={
+        !overviewResult.error && overviewResult.data
+          ? (overviewResult.data as {
+              customers: number;
+              providers: number;
+              provider_profiles: number;
+              pending_provider_profiles: number;
+              approved_provider_profiles: number;
+              total_bookings: number;
+              active_bookings: number;
+              completed_bookings: number;
+              cancelled_bookings: number;
+              open_reports: number;
+            })
+          : null
+      }
     />
   );
 }

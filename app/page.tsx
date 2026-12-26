@@ -1,5 +1,4 @@
 import { createClient } from '@/lib/supabase/server';
-import { getSampleProviders } from '@/lib/marketplace-data';
 import type { ProfessionalCardData } from '@/components/cards/professional-card';
 import { HomeClient } from '@/components/home/home-client';
 import { hasSupabasePublicConfig } from '@/lib/supabase/config';
@@ -73,32 +72,9 @@ export default async function HomePage() {
     }
   }
 
-  const samples = getSampleProviders();
-  // Select 6 distinct categories for a balanced showcase across Kenyan trades.
-  const featuredIndices = [0, 3, 6, 15, 18, 45];
-  const sampleFeatured: ProfessionalCardData[] = featuredIndices
-    .map((idx) => samples[idx])
-    .filter(Boolean)
-    .map((provider) => ({
-      id: provider.id,
-      providerId: provider.id,
-      businessName: provider.businessName,
-      serviceName: provider.category,
-      description: provider.categoryDescription,
-      location: provider.location,
-      category: provider.category,
-      price: provider.startingPrice,
-      currency: provider.currency,
-      source: 'sample' as const,
-      imageUrl: provider.image,
-      availabilityLabel: provider.availability,
-    }));
-
-  const featuredProfessionals = liveFeatured.length > 0 ? liveFeatured : sampleFeatured;
-
   return (
     <HomeClient
-      featuredProfessionals={featuredProfessionals}
+      featuredProfessionals={liveFeatured}
       hasLiveListings={liveFeatured.length > 0}
     />
   );

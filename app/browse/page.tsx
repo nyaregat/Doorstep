@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ArrowLeft, Info, SearchX } from 'lucide-react';
+import { ArrowLeft, SearchX } from 'lucide-react';
 import { categories as sampleCategories } from '@/lib/catalog';
-import { getSampleProviders } from '@/lib/marketplace-data';
 import { createClient } from '@/lib/supabase/server';
 import { BrowseControls } from './browse-controls';
 import { NearbyResults } from './nearby-results';
@@ -68,22 +67,6 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   const livePage = Number.isInteger(requestedPage) && requestedPage > 0 ? Math.min(requestedPage, 1000) : 1;
   const pageSize = 24;
   const configured = hasSupabasePublicConfig();
-
-  const samples = getSampleProviders().map((provider) => ({
-    id: provider.id,
-    providerId: provider.id,
-    businessName: provider.businessName,
-    serviceName: provider.category,
-    description: provider.categoryDescription,
-    location: provider.location,
-    category: provider.category,
-    price: provider.startingPrice,
-    currency: provider.currency,
-    source: 'sample' as const,
-    imageUrl: provider.image,
-    availabilityLabel: provider.availability,
-    availabilityKey: provider.availabilityKey,
-  }));
 
   let liveListings: Array<ProfessionalCardData & { availabilityKey: string }> = [];
   let liveError = false;
@@ -237,32 +220,14 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
     }
   }
 
-  const matchesSample = (listing: (typeof samples)[number]) => {
-    const matchesText =
-      !q ||
-      `${listing.serviceName} ${listing.businessName} ${listing.description} ${listing.category}`
-        .toLocaleLowerCase()
-        .includes(q);
-    const matchesLocation = !location || listing.location.toLocaleLowerCase().includes(location);
-    const matchesCategory = !category || listing.category === category;
-    const matchesPrice = maxPrice === undefined || listing.price <= maxPrice;
-    const matchesAvailability = !availability || listing.availabilityKey === availability;
-    // Sample providers never claim verified status or real reviews.
-    const matchesVerified = !verifiedOnly;
-    return matchesText && matchesLocation && matchesCategory && matchesPrice && matchesAvailability && matchesVerified;
-  };
-
-  const sampleMatches = samples.filter(matchesSample);
   const liveMatches = liveListings.filter((listing) => {
     if (minRating && (!listing.rating || listing.rating < minRating)) return false;
     return true;
   });
 
   if (sort === 'price') {
-    sampleMatches.sort((a, b) => a.price - b.price);
     liveMatches.sort((a, b) => a.price - b.price);
   } else if (sort === 'price_desc') {
-    sampleMatches.sort((a, b) => b.price - a.price);
     liveMatches.sort((a, b) => b.price - a.price);
   }
 
@@ -307,15 +272,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </Link>
       </header>
 
-      {!configured && (
-        <div className="ds-alert ds-alert-info" style={{ marginBottom: 18 }}>
-          <Info size={18} aria-hidden="true" />
-          <span>
-            Showing clearly labeled sample professionals across 16 trades. Connect Supabase to load live provider
-            profiles.
-          </span>
-        </div>
-      )}
+      {!configured && <p className="ds-alert ds-alert-info">The provider directory is currently unavailable.</p>}
 
       {liveError && (
         <div className="ds-alert ds-alert-error" role="alert" style={{ marginBottom: 18 }}>
@@ -397,40 +354,6 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         </section>
       )}
 
-      <section aria-labelledby="sample-listings-heading">
-        <div className="ds-section-head" style={{ marginBottom: 18 }}>
-          <div>
-            <h2 id="sample-listings-heading">Sample professionals</h2>
-            <p>{sampleMatches.length} illustrative profiles across the 16 Doorstep service categories.</p>
-          </div>
-          <Badge tone="amber">Sample preview data</Badge>
-        </div>
-
-        {sampleMatches.length > 0 ? (
-          <div className="ds-pro-grid">
-            {sampleMatches.map((item) => (
-              <ProfessionalCard key={`sample-${item.id}`} item={item} />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={<SearchX size={22} />}
-            title="No sample profiles match those filters"
-            description={
-              verifiedOnly
-                ? 'Sample preview listings are never marked as verified. Uncheck "Verified providers only" or clear filters to explore sample trades.'
-                : 'Try adjusting your keyword, location, or budget filter.'
-            }
-            actionLabel="Clear all filters"
-            actionHref="/browse"
-          />
-        )}
-      </section>
-
-      <p className="ds-muted" style={{ fontSize: '0.84rem', marginTop: 28 }}>
-        Sample providers and availability are illustrative only. Ratings, reviews, and verification badges appear only
-        when backed by real marketplace records.
-      </p>
     </main>
   );
 }

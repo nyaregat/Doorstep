@@ -4,7 +4,7 @@ This file describes safeguards currently wired into the prototype. It is an oper
 
 ## Apply and provision
 
-1. Apply migrations 202611170001 through 202611170004, then 202611180001_compliance_controls.sql and 202611180002_compliance_security_hardening.sql. Confirm each succeeds in the intended Supabase project.
+1. Apply all files in `supabase/migrations` in filename order to a disposable local database first. This includes the nearby discovery, marketplace enhancements, launch gate, admin overview and category eligibility migrations. Run `supabase test db` before applying reviewed migrations to the intended hosted project.
 2. Create the staff account through the approved process and confirm it has a row in public.profiles.
 3. Grant compliance access only from the Supabase SQL editor, using the staff user's verified profile UUID:
 
@@ -28,6 +28,7 @@ Before changing a category to approved:
 - Put the dated counsel/regulator decision reference in the review field.
 - Configure exact required evidence kinds: professional_licence, qualification, reference, and identity only after a separate approved identity process and DPIA exist.
 - Confirm evidence is current and in scope. An identity check does not establish professional competence. The application rejects expired licences for category eligibility.
+- Electrical eligibility also requires an approved, unexpired professional licence recorded as issued by EPRA, with a credential number, scope and evidence path. Staff must verify the holder, licence class, scope and any applicable project requirements against the regulator. Confirm the exact rules with Kenyan counsel before launch. Other categories require their own documented review and configured checks.
 - Reassess the category when laws, counties, products, or work scope change. Set it back to pending or blocked if the basis for approval no longer holds.
 
 A reviewer without a documented basis must leave the category pending. The first deployment should show sample content only.

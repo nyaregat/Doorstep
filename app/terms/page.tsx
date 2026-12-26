@@ -15,13 +15,13 @@ export default function TermsPage() {
       <section className="ds-card ds-prose-card">
         <span className="ds-eyebrow">
           <FileText size={14} aria-hidden="true" />
-          Marketplace information · pre-launch draft
+          Marketplace information
         </span>
         <h1>Before you make a service agreement</h1>
         <p className="ds-muted">
-          This page describes the current Doorstep prototype and is not Doorstep&apos;s final customer or provider
-          agreement. Kenyan legal counsel must approve final marketplace roles, consumer disclosures, cancellation and
-          refund policies, and worker terms before live commercial jobs begin.
+          This page provides current Doorstep marketplace information and does not replace a signed customer or provider
+          service agreement. Kenyan legal counsel should approve final marketplace roles, consumer disclosures,
+          cancellation and refund policies, and worker terms for commercial use.
         </p>
 
         <div className="ds-prose-section">

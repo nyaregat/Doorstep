@@ -61,7 +61,8 @@ export type HomepageCategory = {
     | 'Car'
     | 'Cpu'
     | 'HardHat'
-    | 'Camera';
+    | 'Camera'
+    | 'Sprout';
 };
 
 export const HOMEPAGE_CATEGORIES: readonly HomepageCategory[] = [
@@ -82,14 +83,6 @@ export const HOMEPAGE_CATEGORIES: readonly HomepageCategory[] = [
     iconName: 'Zap',
   },
   {
-    slug: 'cleaning',
-    displayName: 'Cleaning',
-    filterCategory: 'Cleaning',
-    description: 'Apartment deep cleans, offices, and upholstery care',
-    image: '/images/cat-cleaning.jpg',
-    iconName: 'Sparkles',
-  },
-  {
     slug: 'carpentry',
     displayName: 'Carpentry',
     filterCategory: 'Carpentry',
@@ -98,20 +91,20 @@ export const HOMEPAGE_CATEGORIES: readonly HomepageCategory[] = [
     iconName: 'Hammer',
   },
   {
-    slug: 'painting',
-    displayName: 'Painting',
-    filterCategory: 'Painting',
-    description: 'Crisp interior walls, weatherproofing, and finishes',
-    image: '/images/cat-painting.jpg',
-    iconName: 'Paintbrush',
+    slug: 'masonry',
+    displayName: 'Masonry',
+    filterQuery: 'masonry',
+    description: 'Repairs, tiling, renovations and structural work',
+    image: '/images/cat-construction.jpg',
+    iconName: 'HardHat',
   },
   {
-    slug: 'home-repairs',
-    displayName: 'Home Repairs',
-    filterCategory: 'Home repairs',
-    description: 'Appliance servicing, mounting, tiling, and maintenance',
-    image: '/images/cat-home-repairs.jpg',
-    iconName: 'Wrench',
+    slug: 'cleaning',
+    displayName: 'Cleaning',
+    filterCategory: 'Cleaning',
+    description: 'Deep cleaning, offices and upholstery care',
+    image: '/images/cat-cleaning.jpg',
+    iconName: 'Sparkles',
   },
   {
     slug: 'moving',
@@ -122,44 +115,20 @@ export const HOMEPAGE_CATEGORIES: readonly HomepageCategory[] = [
     iconName: 'Truck',
   },
   {
-    slug: 'beauty-wellness',
-    displayName: 'Beauty & Wellness',
-    filterCategory: 'Beauty',
-    description: 'Mobile hairstyling, braiding, grooming, and makeup',
-    image: '/images/cat-beauty.jpg',
-    iconName: 'Scissors',
-  },
-  {
-    slug: 'automotive',
-    displayName: 'Automotive',
-    filterCategory: 'Automotive',
-    description: 'Diagnostics, routine servicing, and detailing at your door',
-    image: '/images/cat-automotive.jpg',
-    iconName: 'Car',
-  },
-  {
-    slug: 'technology',
-    displayName: 'Technology',
-    filterCategory: 'IT support',
-    description: 'Laptop repair, Wi-Fi setup, CCTV, and web design',
-    image: '/images/cat-technology.jpg',
-    iconName: 'Cpu',
-  },
-  {
-    slug: 'construction',
-    displayName: 'Construction',
-    filterQuery: 'construction',
-    description: 'Masonry, renovations, roofing, and structural works',
+    slug: 'gardening',
+    displayName: 'Gardening',
+    filterCategory: 'Gardening',
+    description: 'Lawn care, landscaping and outdoor upkeep',
     image: '/images/cat-construction.jpg',
-    iconName: 'HardHat',
+    iconName: 'Sprout',
   },
   {
-    slug: 'other-services',
-    displayName: 'Other Services',
-    filterQuery: '',
-    description: 'Photography, gardening, catering, events, and tutoring',
-    image: '/images/cat-other.jpg',
-    iconName: 'Camera',
+    slug: 'general-help',
+    displayName: 'General help',
+    filterQuery: 'general help',
+    description: 'Loading, assembly, mounting and everyday tasks',
+    image: '/images/cat-home-repairs.jpg',
+    iconName: 'Wrench',
   },
 ] as const;
 
@@ -184,6 +153,8 @@ const CATEGORY_IMAGE_MAP: Record<string, string> = {
   Tutoring: '/images/cat-other.jpg',
   Automotive: '/images/cat-automotive.jpg',
   Construction: '/images/cat-construction.jpg',
+  Masonry: '/images/cat-construction.jpg',
+  'General help': '/images/cat-home-repairs.jpg',
 };
 
 export function getCategoryImage(categoryName: string): string {

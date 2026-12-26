@@ -10,9 +10,6 @@ import {
   MessageSquare,
   Search,
   ShieldCheck,
-  Sparkles,
-  Star,
-  Wallet,
 } from 'lucide-react';
 import { HOMEPAGE_CATEGORIES } from '@/lib/kenya';
 import { Reveal, StaggerGrid, StaggerItem, PageFade } from '@/components/motion';
@@ -43,34 +40,24 @@ const HOW_IT_WORKS = [
 
 const WHY_DOORSTEP = [
   {
-    title: 'Discover skilled professionals',
-    text: 'Explore specialists across Nairobi neighbourhoods, Mombasa, Kisumu, Nakuru, Eldoret, and Kiambu in one organised directory.',
+    title: 'Register and get reviewed',
+    text: 'Providers create an account, complete their profile, and submit the required credentials for compliance review before approval.',
+    icon: ShieldCheck,
+  },
+  {
+    title: 'Discover local help',
+    text: 'Search for skilled professionals across Kenyan towns and neighbourhoods using service and location filters.',
     icon: Search,
   },
   {
-    title: 'Transparent service information',
-    text: 'See clear KES starting prices up front and request written quotations before committing to any work.',
-    icon: Wallet,
-  },
-  {
-    title: 'Real customer reviews',
-    text: 'Reviews are tied directly to completed Doorstep requests so feedback reflects real work — never fabricated ratings.',
-    icon: Star,
-  },
-  {
-    title: 'Convenient communication',
-    text: 'Keep scope notes, proposed dates, quotes, and messages attached to each service request for clarity.',
-    icon: MessageSquare,
-  },
-  {
-    title: 'Local service discovery',
-    text: 'Filter by Kenyan towns and estates or opt in to approximate distance ranking without exposing your exact address.',
+    title: 'Choose a nearby professional',
+    text: 'Compare available local profiles, starting prices, service scopes, and genuine portfolio information before contacting them.',
     icon: MapPin,
   },
   {
-    title: 'Verified professionals where applicable',
-    text: 'Categories and credentials go through compliance review before approval; verified badges appear only when confirmed.',
-    icon: ShieldCheck,
+    title: 'Request service conveniently',
+    text: 'Send a booking or quotation request with your job details, preferred date, and neighbourhood in one clear workspace.',
+    icon: MessageSquare,
   },
 ] as const;
 
@@ -81,11 +68,11 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How do payments and M-Pesa work?',
-    a: 'During this pre-launch stage, Doorstep does not collect online payments, hold escrow, or charge card/M-Pesa fees on the platform. You agree on final scope and payment terms directly with your chosen professional.',
+    a: 'Doorstep does not collect online payments, hold escrow, or charge card/M-Pesa fees on the platform. You agree on final scope and payment terms directly with your chosen professional.',
   },
   {
     q: 'Are all service providers verified?',
-    a: 'No verification badge is shown unless Doorstep’s compliance team has actually reviewed and approved the provider’s credential record. Sample profiles shown in preview mode are never marked as verified.',
+    a: 'No verification badge is shown unless Doorstep’s compliance team has actually reviewed and approved the provider’s credential record. Only live provider records can receive a verified badge.',
   },
   {
     q: 'How do service providers join Doorstep?',
@@ -112,13 +99,12 @@ export function HomeClient({
           <div className="ds-container ds-hero-grid">
             <div className="ds-hero-copy">
               <span className="ds-eyebrow">
-                <Sparkles size={14} aria-hidden="true" />
-                Trusted local services across Kenya
+                <span className="ds-eyebrow-dot" aria-hidden="true" />
+                Kenya’s local service marketplace
               </span>
-              <h1>Your next great service is just a doorstep away.</h1>
+              <h1>Find trusted help for everything your home needs.</h1>
               <p className="ds-hero-lead">
-                Discover skilled, reliable professionals around you. From fixing a leaking tap to transforming your
-                home, find the right person for every job.
+                Discover reliable local professionals for repairs, cleaning, moving and everyday home services.
               </p>
 
               <SearchBar />
@@ -142,7 +128,7 @@ export function HomeClient({
                   <ArrowRight size={17} aria-hidden="true" />
                 </Link>
                 <Link className="ds-btn ds-btn-secondary ds-btn-lg" href="/register?role=provider">
-                  Offer Your Services
+                  Become a Provider
                 </Link>
               </div>
             </div>
@@ -158,36 +144,7 @@ export function HomeClient({
                   style={{ objectFit: 'cover' }}
                 />
               </div>
-              <div className="ds-hero-photo-strip">
-                <div className="ds-hero-photo-sub">
-                  <Image
-                    src="/images/hero-secondary.jpg"
-                    alt="Kenyan plumbing specialist consulting with a homeowner in a modern kitchen"
-                    fill
-                    sizes="(max-width: 980px) 50vw, 24vw"
-                    style={{ objectFit: 'cover' }}
-                  />
-                </div>
-                <div className="ds-hero-trust-card">
-                  <div>
-                    <span className="ds-eyebrow" style={{ marginBottom: 6 }}>
-                      Built for Kenya
-                    </span>
-                    <strong>Clear starting prices &amp; direct quotes</strong>
-                  </div>
-                  <p>
-                    Browse Nairobi estates and Kenyan counties with KES pricing, weekly EAT availability, and
-                    request-linked messaging.
-                  </p>
-                  <Link
-                    href="/browse"
-                    className="ds-btn ds-btn-ghost ds-btn-sm"
-                    style={{ justifySelf: 'start' }}
-                  >
-                    Explore directory
-                  </Link>
-                </div>
-              </div>
+              <div className="ds-hero-caption"><MapPin size={17} aria-hidden="true" /> Built for Kenya · Prices in KES</div>
             </div>
           </div>
         </section>
@@ -199,9 +156,9 @@ export function HomeClient({
               <div className="ds-section-head">
                 <div>
                   <span className="ds-eyebrow">Service directory</span>
-                  <h2>Popular service categories</h2>
+                  <h2>What can we help with?</h2>
                   <p>
-                    Explore skilled specialists across 12 everyday home, automotive, wellness, and commercial trades.
+                    Find trusted local help for repairs, cleaning, moving and everyday home tasks.
                   </p>
                 </div>
                 <Link className="ds-btn ds-btn-secondary" href="/browse">
@@ -221,20 +178,19 @@ export function HomeClient({
           </div>
         </section>
 
-        {/* Featured Professionals */}
-        <section id="featured" className="ds-section" style={{ background: 'var(--bg-elevated)' }}>
+        {/* Featured Professionals — shown only when live records exist */}
+        {hasLiveListings && (
+          <section id="featured" className="ds-section" style={{ background: 'var(--bg-elevated)' }}>
           <div className="ds-container">
             <Reveal>
               <div className="ds-section-head">
                 <div>
                   <span className="ds-eyebrow">
-                    {hasLiveListings ? 'Live marketplace profiles' : 'Illustrative marketplace preview'}
+                    Marketplace directory
                   </span>
                   <h2>Featured professionals</h2>
                   <p>
-                    {hasLiveListings
-                      ? 'Approved local professionals currently accepting booking and quotation requests on Doorstep.'
-                      : 'Illustrative Kenyan profiles demonstrating starting prices, locations, and service scopes. Live professionals appear here as categories are approved.'}
+                    Approved local professionals currently accepting booking and quotation requests on Doorstep.
                   </p>
                 </div>
                 <Link className="ds-btn ds-btn-primary" href="/browse">
@@ -251,7 +207,8 @@ export function HomeClient({
               ))}
             </StaggerGrid>
           </div>
-        </section>
+          </section>
+        )}
 
         {/* How Doorstep Works */}
         <section id="how-it-works" className="ds-section">
@@ -364,22 +321,6 @@ export function HomeClient({
           <div className="ds-container">
             <Reveal>
               <div className="ds-provider-banner">
-                <div className="ds-provider-banner-copy">
-                  <span className="ds-eyebrow" style={{ color: 'var(--amber)' }}>
-                    For Kenyan tradespeople &amp; specialists
-                  </span>
-                  <h2>Your skills deserve more customers.</h2>
-                  <p>
-                    Showcase your work, attract new clients and grow your business with Doorstep. Set your own KES
-                    starting prices, manage weekly availability, and respond to local requests with clear quotes.
-                  </p>
-                  <div className="ds-actions-row" style={{ paddingTop: 8 }}>
-                    <Link className="ds-btn ds-btn-amber ds-btn-lg" href="/register?role=provider">
-                      Start Selling Your Services
-                      <ArrowRight size={17} aria-hidden="true" />
-                    </Link>
-                  </div>
-                </div>
                 <div className="ds-provider-banner-media">
                   <Image
                     src="/images/provider-cta.jpg"
@@ -388,6 +329,22 @@ export function HomeClient({
                     sizes="(max-width: 860px) 100vw, 48vw"
                     style={{ objectFit: 'cover' }}
                   />
+                </div>
+                <div className="ds-provider-banner-copy">
+                  <span className="ds-eyebrow">
+                    For Kenyan tradespeople &amp; specialists
+                  </span>
+                  <h2>Build a local reputation. Grow your work.</h2>
+                  <p>
+                    Create your provider account, complete your profile and submit the required credentials for review.
+                    Once approved, you can publish KES starting prices, manage availability and respond to local requests.
+                  </p>
+                  <div className="ds-actions-row" style={{ paddingTop: 8 }}>
+                    <Link className="ds-btn ds-btn-primary ds-btn-lg" href="/register?role=provider">
+                      Become a Provider
+                      <ArrowRight size={17} aria-hidden="true" />
+                    </Link>
+                  </div>
                 </div>
               </div>
             </Reveal>

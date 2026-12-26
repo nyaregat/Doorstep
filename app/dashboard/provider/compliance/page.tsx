@@ -49,7 +49,7 @@ export default async function ProviderCompliancePage({
         <h1>Credentials &amp; qualifications</h1>
         <p className="ds-muted">
           Submit professional licence, qualification, or reference information for compliance review. A submitted record
-          remains unapproved until reviewed. Identity-document and biometric checks are not collected in this prototype.
+          remains unapproved until reviewed. Identity-document and biometric checks are not collected through this service.
         </p>
 
         {params.submitted === '1' && (
@@ -60,7 +60,7 @@ export default async function ProviderCompliancePage({
         {launchGateEnabled && (
           <div className="ds-alert ds-alert-warning" role="status">
             <span>
-              Pre-launch is enabled. Credential submissions and document uploads remain disabled pending legal review.
+              Credential submission is currently restricted by compliance controls.
             </span>
           </div>
         )}
@@ -73,7 +73,7 @@ export default async function ProviderCompliancePage({
         )}
         {params.error === 'launch_gate' && (
           <div className="ds-alert ds-alert-error" role="alert">
-            <span>Credential submissions are disabled during pre-launch.</span>
+            <span>Credential submission is restricted by current compliance controls.</span>
           </div>
         )}
 

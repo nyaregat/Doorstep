@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from 'react';
 import { ServiceCard } from '@/components/cards/service-card';
 import { RequestServiceForm } from '@/app/providers/[id]/request-service-form';
-import { SampleBookingForm } from '@/app/providers/[id]/sample-booking-form';
 
 export type ProfileServiceItem = {
   id: string;
@@ -14,7 +13,6 @@ export type ProfileServiceItem = {
 };
 
 export function ProviderProfileInteractive({
-  mode,
   category,
   location,
   services,
@@ -22,7 +20,6 @@ export function ProviderProfileInteractive({
   asideAboveBooking,
   asideBelowBooking,
 }: {
-  mode: 'live' | 'sample';
   category: string;
   location: string;
   services: ProfileServiceItem[];
@@ -31,11 +28,9 @@ export function ProviderProfileInteractive({
   asideBelowBooking?: ReactNode;
 }) {
   const [selectedId, setSelectedId] = useState(services[0]?.id || '');
-  const [selectedName, setSelectedName] = useState(services[0]?.name || '');
 
   function selectService(item: ProfileServiceItem) {
     setSelectedId(item.id);
-    setSelectedName(item.name);
     const form = document.getElementById('request-form');
     if (form) {
       form.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -84,23 +79,12 @@ export function ProviderProfileInteractive({
 
         <section className="ds-card-elevated ds-profile-block">
           <div>
-            <h2>{mode === 'sample' ? 'Preview a request' : 'Request this professional'}</h2>
+            <h2>Request this professional</h2>
             <p className="ds-muted" style={{ fontSize: '0.88rem', marginTop: 4 }}>
               Book a preferred slot or request a written KES quotation.
             </p>
           </div>
-          {mode === 'live' ? (
-            <RequestServiceForm services={services} selectedServiceId={selectedId} />
-          ) : (
-            <SampleBookingForm
-              services={services.map((s) => ({
-                name: s.name,
-                price: Number(s.starting_price),
-                currency: s.currency,
-              }))}
-              selectedServiceName={selectedName}
-            />
-          )}
+          <RequestServiceForm services={services} selectedServiceId={selectedId} />
         </section>
       </aside>
     </div>
