@@ -17,10 +17,9 @@ export type HeaderSession = {
 };
 
 const NAV_ITEMS = [
-  { label: 'Explore Services', href: '/browse' },
-  { label: 'Find Professionals', href: '/browse?sort=newest' },
+  { label: 'Browse', href: '/browse' },
   { label: 'How It Works', href: '/#how-it-works' },
-  { label: 'Become a Provider', href: '/register?role=provider' },
+  { label: 'For Pros', href: '/register?role=provider' },
 ];
 
 export function SiteHeaderClient({ session }: { session: HeaderSession }) {

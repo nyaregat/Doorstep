@@ -98,11 +98,7 @@ export function HomeClient({
         <section className="ds-hero">
           <div className="ds-container ds-hero-grid">
             <div className="ds-hero-copy">
-              <span className="ds-eyebrow">
-                <span className="ds-eyebrow-dot" aria-hidden="true" />
-                Kenya’s local service marketplace
-              </span>
-              <h1>Find trusted local tradespeople near you.</h1>
+              <h1>Find reliable fundis in Juja and nearby.</h1>
               <p className="ds-hero-lead">
                 Direct quotes from local professionals for repairs, cleaning, moving and everyday home services.
               </p>

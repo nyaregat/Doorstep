@@ -46,7 +46,7 @@ export function SearchBar({
           id={compact ? 'search-service-compact' : 'search-service'}
           name="q"
           list="ds-service-suggestions"
-          placeholder="Service: plumbing, electrical..."
+          placeholder="What do you need done?"
           value={service}
           onChange={(event) => setService(event.target.value)}
         />
@@ -65,7 +65,7 @@ export function SearchBar({
           id={compact ? 'search-location-compact' : 'search-location'}
           name="location"
           list="ds-kenya-locations"
-          placeholder="Location: Westlands, Nairobi..."
+          placeholder="Juja, Kalimoni, Ruiru..."
           value={location}
           onChange={(event) => setLocation(event.target.value)}
         />

@@ -27,13 +27,6 @@
   letter-spacing: -.055em;
 }
 .ds-hero-copy .ds-eyebrow { margin: 0; }
-.ds-eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--amber);
-  flex: none;
-}
 .ds-hero-lead { font-size: clamp(1rem, 1.5vw, 1.18rem); }
 .ds-hero-media { min-width: 0; gap: 10px; }
 .ds-hero-photo-main {
@@ -45,8 +38,9 @@
 .ds-hero-caption svg { color: var(--amber-text); }
 .ds-search-bar {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  box-shadow: var(--shadow-sm);
-  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+  border-radius: var(--radius-md);
 }
 .ds-search-bar .ds-btn-amber {
   background: var(--amber);
@@ -78,7 +72,6 @@
 .ds-icon-btn { width: 44px; height: 44px; }
 .ds-search-field:focus-within { box-shadow: inset 0 0 0 2px var(--navy); }
 .ds-prelaunch-bar { background: var(--amber-soft); }
-.ds-footer { background: var(--brand-block-bg); }
 
 .ds-provider-banner {
   background: var(--navy-soft);
@@ -260,10 +253,10 @@
 .ds-btn-secondary:hover:not(:disabled), .ds-btn-outline:hover:not(:disabled) { background: var(--surface-subtle); border-color: var(--ink); }
 .ds-input, .ds-select, .ds-textarea { background: var(--surface); border-color: var(--line-strong); border-radius: var(--radius-md); color: var(--ink); }
 .ds-input:focus, .ds-select:focus, .ds-textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px var(--amber-soft); }
-.ds-search-bar { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 6px; }
+.ds-search-bar { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-xs); padding: 6px; }
 .ds-search-field { min-height: 48px; }
 .ds-search-field:focus-within { box-shadow: inset 0 0 0 2px var(--amber); }
-.ds-chip { border-radius: 999px; border-color: var(--line); background: var(--surface); color: var(--ink-secondary); }
+.ds-chip { border-color: var(--line); background: var(--surface); color: var(--ink-secondary); }
 .ds-chip:hover { color: var(--ink); border-color: var(--ink); background: var(--surface); }
 .ds-cat-media { border-bottom: 1px solid var(--line); }
 .ds-pro-card { overflow: hidden; }
@@ -276,15 +269,17 @@
 .ds-badge { border-radius: 999px; }
 .ds-badge-success { color: var(--success); background: var(--success-bg); }
 .ds-badge-navy { color: var(--ink-secondary); background: var(--surface-subtle); border-color: var(--line); }
-.ds-hero { background: var(--bg); border-bottom: 1px solid var(--line); padding: clamp(44px, 7vw, 84px) 0 clamp(42px, 6vw, 72px); }
+.ds-hero { background: var(--bg); border-bottom: 1px solid var(--line); padding: clamp(52px, 7vw, 72px) 0 clamp(44px, 6vw, 64px); }
 .ds-hero-grid { grid-template-columns: minmax(0, 1fr); align-items: center; }
 .ds-hero-copy { max-width: 900px; min-width: 0; }
-.ds-hero-copy h1 { max-width: 14ch; font-size: clamp(2.75rem, 5vw, 4.5rem); letter-spacing: -.055em; }
+.ds-hero-copy h1 { max-width: 24ch; font-size: clamp(2.75rem, 4.6vw, 4rem); font-weight: 700; letter-spacing: -.045em; line-height: 1.04; }
 .ds-hero-lead { max-width: 56ch; color: var(--ink-secondary); }
 .ds-hero-media, .ds-hero-caption { display: none; }
 .ds-hero-pills { max-width: 100%; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scrollbar-width: thin; touch-action: pan-x; overscroll-behavior-x: contain; }
 .ds-hero-pills > * { flex: 0 0 auto; }
 .ds-hero, .ds-section { overflow-x: clip; }
+.ds-search-field { min-height: 48px; }
+.ds-search-bar .ds-btn { min-height: 48px; }
 .ds-section { padding: clamp(52px, 7vw, 88px) 0; }
 .ds-section-head { margin-bottom: 28px; }
 .ds-section-head h2 { max-width: 18ch; }
@@ -354,7 +349,7 @@
   .ds-container { width: min(100% - 28px, 620px); }
   .ds-header-inner { min-height: 60px; }
   .ds-hero { padding-top: 34px; }
-  .ds-hero-copy h1 { max-width: 14ch; font-size: clamp(2.35rem, 11vw, 3.2rem); }
+  .ds-hero-copy h1 { max-width: 20ch; font-size: clamp(2.3rem, 10.5vw, 3rem); }
   .ds-search-bar { padding: 8px; }
   .ds-cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ds-marketplace-aside { grid-template-columns: 1fr; }
