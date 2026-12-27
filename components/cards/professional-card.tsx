@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, MapPin } from 'lucide-react';
-import { formatCurrency, getCategoryImage } from '@/lib/kenya';
+import { formatCurrency, getCategoryImage, getCategoryImageAlt, getCategoryImagePosition } from '@/lib/kenya';
 import { Badge, VerifiedBadge } from '@/components/ui/badge';
 import { RatingStars } from '@/components/ui/rating-stars';
 
@@ -26,16 +26,19 @@ export type ProfessionalCardData = {
 
 export function ProfessionalCard({ item }: { item: ProfessionalCardData }) {
   const imageSrc = item.imageUrl || getCategoryImage(item.category);
+  const imageAlt = item.imageUrl
+    ? `${item.businessName} portfolio image`
+    : getCategoryImageAlt(item.category);
   return (
     <article className="ds-pro-card">
       <div className="ds-pro-media">
         <Image
           src={imageSrc}
-          alt={`${item.businessName} — ${item.category}`}
+          alt={imageAlt}
           fill
           unoptimized={imageSrc.startsWith('http')}
           sizes="(max-width: 680px) 100vw, (max-width: 1040px) 50vw, 33vw"
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: 'cover', objectPosition: item.imageUrl ? 'center center' : getCategoryImagePosition(item.category) }}
         />
         <div className="ds-pro-media-badges">
           <Badge tone="navy">Live provider</Badge>
