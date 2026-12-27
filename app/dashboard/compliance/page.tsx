@@ -77,6 +77,38 @@ export default async function ComplianceDashboard({
   }
   const messages = await searchParams;
 
+  let paymentSettings: {
+    payments_enabled: boolean;
+    preferred_method: string;
+    gateway_provider: string;
+    commission_bps: number;
+    payout_hold_hours: number;
+  } | null = null;
+  let paymentIntents: Array<{ id: string; booking_id: string; gross_amount: number | string; commission_amount: number | string; provider_net_amount: number | string; currency: string; payment_method: string; status: string; created_at: string }> = [];
+  let providerPayouts: Array<{ id: string; booking_id: string; amount: number | string; currency: string; status: string; created_at: string }> = [];
+  let paymentRefunds: Array<{ id: string; booking_id: string; amount: number | string; reason: string; status: string; created_at: string }> = [];
+  let paymentDisputes: Array<{ id: string; booking_id: string; reason: string; status: string; created_at: string }> = [];
+  let paymentEvents: Array<{ id: string; event_type: string; gateway_event_id: string | null; created_at: string }> = [];
+
+  try {
+    const [settingsRes, intentsRes, payoutsRes, refundsRes, disputesRes, eventsRes] = await Promise.all([
+      supabase.from('payment_settings').select('payments_enabled, preferred_method, gateway_provider, commission_bps, payout_hold_hours').eq('id', true).maybeSingle(),
+      supabase.from('payment_intents').select('id, booking_id, gross_amount, commission_amount, provider_net_amount, currency, payment_method, status, created_at').order('created_at', { ascending: false }).limit(25),
+      supabase.from('provider_payouts').select('id, booking_id, amount, currency, status, created_at').order('created_at', { ascending: false }).limit(25),
+      supabase.from('payment_refunds').select('id, booking_id, amount, reason, status, created_at').order('created_at', { ascending: false }).limit(25),
+      supabase.from('payment_disputes').select('id, booking_id, reason, status, created_at').order('created_at', { ascending: false }).limit(25),
+      supabase.from('payment_events').select('id, event_type, gateway_event_id, created_at').order('created_at', { ascending: false }).limit(25),
+    ]);
+    if (!settingsRes.error && settingsRes.data) paymentSettings = settingsRes.data;
+    if (!intentsRes.error && intentsRes.data) paymentIntents = intentsRes.data;
+    if (!payoutsRes.error && payoutsRes.data) providerPayouts = payoutsRes.data;
+    if (!refundsRes.error && refundsRes.data) paymentRefunds = refundsRes.data;
+    if (!disputesRes.error && disputesRes.data) paymentDisputes = disputesRes.data;
+    if (!eventsRes.error && eventsRes.data) paymentEvents = eventsRes.data;
+  } catch {
+    // Payment architecture tables remain optional until migration is applied.
+  }
+
   return (
     <ComplianceDashboardClient
       adminEmail={user.email || 'Compliance Staff'}
@@ -93,6 +125,12 @@ export default async function ComplianceDashboard({
       privacyRequests={(privacyResult.data || []) as PrivacyRequestRow[]}
       trustReports={(reportResult.data || []) as TrustReportRow[]}
       auditEvents={(auditResult.data || []) as AuditEventRow[]}
+      paymentSettings={paymentSettings}
+      paymentIntents={paymentIntents}
+      providerPayouts={providerPayouts}
+      paymentRefunds={paymentRefunds}
+      paymentDisputes={paymentDisputes}
+      paymentEvents={paymentEvents}
       overview={
         !overviewResult.error && overviewResult.data
           ? (overviewResult.data as {

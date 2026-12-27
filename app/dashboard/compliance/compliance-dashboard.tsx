@@ -8,6 +8,7 @@ import {
   reviewPrivacyRequestAction,
   reviewTrustReportAction,
   reviewVerificationAction,
+  updatePaymentSettingsAction,
 } from './actions';
 import { formatKenyanDateTime } from '@/lib/kenya';
 import { unwrapRelation, type EmbeddedRelation } from '@/lib/supabase/relations';
@@ -103,6 +104,12 @@ export function ComplianceDashboardClient({
   overview,
   providerQueue,
   providerQueueError,
+  paymentSettings,
+  paymentIntents,
+  providerPayouts,
+  paymentRefunds,
+  paymentDisputes,
+  paymentEvents,
 }: {
   adminEmail: string;
   hasError: boolean;
@@ -119,6 +126,18 @@ export function ComplianceDashboardClient({
   overview: AdminOverview | null;
   providerQueue: Array<{ provider_id: string; business_name: string; category_name: string | null; status: string; eligible_credentials: boolean }>;
   providerQueueError: boolean;
+  paymentSettings: {
+    payments_enabled: boolean;
+    preferred_method: string;
+    gateway_provider: string;
+    commission_bps: number;
+    payout_hold_hours: number;
+  } | null;
+  paymentIntents: Array<{ id: string; booking_id: string; gross_amount: number | string; commission_amount: number | string; provider_net_amount: number | string; currency: string; payment_method: string; status: string; created_at: string }>;
+  providerPayouts: Array<{ id: string; booking_id: string; amount: number | string; currency: string; status: string; created_at: string }>;
+  paymentRefunds: Array<{ id: string; booking_id: string; amount: number | string; reason: string; status: string; created_at: string }>;
+  paymentDisputes: Array<{ id: string; booking_id: string; reason: string; status: string; created_at: string }>;
+  paymentEvents: Array<{ id: string; event_type: string; gateway_event_id: string | null; created_at: string }>;
 }) {
   const [activeTab, setActiveTab] = useState('overview');
   const [categoryFilter, setCategoryFilter] = useState('all');
@@ -135,6 +154,7 @@ export function ComplianceDashboardClient({
     { id: 'verifications', label: 'Credential Queue', icon: 'verifications', badge: pendingVerifications },
     { id: 'privacy', label: 'Privacy Requests', icon: 'privacy', badge: openPrivacy },
     { id: 'reports', label: 'Safety Reports', icon: 'reports', badge: openReports },
+    { id: 'payments', label: 'Payments & Ledger', icon: 'analytics', badge: paymentDisputes.filter((d) => d.status === 'open').length },
   ];
 
   const filteredCategories = categories.filter(
@@ -636,6 +656,126 @@ export function ComplianceDashboardClient({
               description="Submitted trust and safety reports will appear here."
             />
           )}
+        </section>
+      )}
+
+      {activeTab === 'payments' && (
+        <section style={{ display: 'grid', gap: 18 }}>
+          <div className="ds-alert ds-alert-info" role="status">
+            <span>
+              <strong>Platform payments are inactive:</strong> Live M-Pesa collection and provider payouts remain
+              disabled until a CBK-licensed payment partner is onboarded and Kenyan legal/tax sign-off is completed.
+              Doorstep does not hold customer funds in unregulated escrow.
+            </span>
+          </div>
+
+          <section className="ds-card ds-panel">
+            <div>
+              <h2>Payment &amp; commission configuration</h2>
+              <p className="ds-muted" style={{ fontSize: '0.9rem' }}>
+                Configure partner selection, preferred M-Pesa rail, commission basis points (100 bps = 1%), and payout
+                hold window.
+              </p>
+            </div>
+            {paymentSettings ? (
+              <form action={updatePaymentSettingsAction} className="ds-form-grid">
+                <label className="ds-field">
+                  Preferred method
+                  <select className="ds-select" name="preferred_method" defaultValue={paymentSettings.preferred_method}>
+                    <option value="mpesa">M-Pesa (STK Push / C2B)</option>
+                    <option value="card">Card</option>
+                    <option value="bank_transfer">Bank transfer (PesaLink)</option>
+                  </select>
+                </label>
+                <label className="ds-field">
+                  Licensed payment partner
+                  <select className="ds-select" name="gateway_provider" defaultValue={paymentSettings.gateway_provider}>
+                    <option value="unselected">Unselected (pre-partner)</option>
+                    <option value="paystack">Paystack Kenya</option>
+                    <option value="flutterwave">Flutterwave</option>
+                    <option value="intasend">IntaSend</option>
+                    <option value="pesapal">Pesapal</option>
+                    <option value="safaricom_daraja">Safaricom Daraja</option>
+                  </select>
+                </label>
+                <label className="ds-field">
+                  Platform commission (bps, 0–5000)
+                  <input
+                    className="ds-input"
+                    name="commission_bps"
+                    type="number"
+                    min={0}
+                    max={5000}
+                    defaultValue={paymentSettings.commission_bps}
+                    required
+                  />
+                </label>
+                <label className="ds-field">
+                  Completion payout hold (hours)
+                  <input
+                    className="ds-input"
+                    name="payout_hold_hours"
+                    type="number"
+                    min={0}
+                    max={720}
+                    defaultValue={paymentSettings.payout_hold_hours}
+                    required
+                  />
+                </label>
+                <div>
+                  <button className="ds-btn ds-btn-primary ds-btn-sm" type="submit">
+                    Save payment settings
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <p className="ds-muted">Apply the latest payment architecture migration to configure settings.</p>
+            )}
+          </section>
+
+          <section className="ds-kpi-grid" aria-label="Payment ledger summary">
+            <div className="ds-card ds-kpi-card">
+              <div className="ds-kpi-top"><span>Payment Intents</span></div>
+              <strong className="ds-kpi-val tabular-nums">{paymentIntents.length}</strong>
+              <span className="ds-kpi-sub">Linked to bookings</span>
+            </div>
+            <div className="ds-card ds-kpi-card">
+              <div className="ds-kpi-top"><span>Provider Payouts</span></div>
+              <strong className="ds-kpi-val tabular-nums">{providerPayouts.length}</strong>
+              <span className="ds-kpi-sub">Tracked settlements</span>
+            </div>
+            <div className="ds-card ds-kpi-card">
+              <div className="ds-kpi-top"><span>Refund Requests</span></div>
+              <strong className="ds-kpi-val tabular-nums">{paymentRefunds.length}</strong>
+              <span className="ds-kpi-sub">Pending or processed</span>
+            </div>
+            <div className="ds-card ds-kpi-card">
+              <div className="ds-kpi-top"><span>Disputes</span></div>
+              <strong className="ds-kpi-val tabular-nums">{paymentDisputes.length}</strong>
+              <span className="ds-kpi-sub">Open &amp; resolved</span>
+            </div>
+          </section>
+
+          <section className="ds-card ds-panel">
+            <h2>Immutable transaction event ledger</h2>
+            {paymentEvents.length > 0 ? (
+              <div className="ds-request-list">
+                {paymentEvents.map((ev) => (
+                  <article className="ds-record-item" key={ev.id}>
+                    <div>
+                      <strong>{ev.event_type}</strong>
+                      <p className="ds-muted" style={{ fontSize: '0.84rem' }}>
+                        {ev.gateway_event_id ? `Event ${ev.gateway_event_id} · ` : ''}
+                        {formatKenyanDateTime(ev.created_at)}
+                      </p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="ds-muted">No payment events recorded while live collection is disabled.</p>
+            )}
+          </section>
         </section>
       )}
     </DashboardShell>

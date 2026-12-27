@@ -11,6 +11,7 @@ import { RatingStars } from '@/components/ui/rating-stars';
 import { PortfolioLightbox, type GalleryItem } from '@/components/provider/portfolio-lightbox';
 import { SaveProviderButton } from '@/components/provider/save-provider-button';
 import { ProviderProfileInteractive } from '@/components/provider/provider-profile-interactive';
+import { MessageProviderForm } from './message-provider-form';
 import { hasSupabasePublicConfig } from '@/lib/supabase/config';
 
 export const metadata: Metadata = {
@@ -241,6 +242,24 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
         }
         asideBelowBooking={
           <>
+            <section className="ds-card ds-profile-block" id="message-provider">
+              <h2>Direct message</h2>
+              {canSave ? (
+                <MessageProviderForm providerId={profile.profile_id} businessName={profile.business_name} />
+              ) : (
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <p className="ds-muted" style={{ fontSize: '0.9rem' }}>
+                    Sign in with a customer account to message {profile.business_name} privately on Doorstep.
+                  </p>
+                  <div>
+                    <Link className="ds-btn ds-btn-secondary ds-btn-sm" href={`/login?next=/providers/${profile.profile_id}`}>
+                      Sign in to message
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </section>
+
             <section className="ds-card ds-profile-block">
               <h2>Work portfolio</h2>
               {portfolioResult.error ? (

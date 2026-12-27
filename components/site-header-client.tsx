@@ -114,24 +114,40 @@ export function SiteHeaderClient({ session }: { session: HeaderSession }) {
             {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
 
+          {session.signedIn && (
+            <Link
+              className="ds-icon-btn ds-notif-btn"
+              href={session.dashboardHref}
+              aria-label={
+                session.unreadNotifications > 0
+                  ? `Notifications and workspace (${session.unreadNotifications} unread)`
+                  : 'Notifications and workspace'
+              }
+            >
+              <Bell size={18} aria-hidden="true" />
+              {session.unreadNotifications > 0 && (
+                <span className="ds-notif-badge" aria-hidden="true">
+                  {session.unreadNotifications > 9 ? '9+' : session.unreadNotifications}
+                </span>
+              )}
+            </Link>
+          )}
+
           {session.signedIn ? (
-            <div className="ds-desktop-auth ds-actions-row">
-              <Link className="ds-icon-btn" href={session.dashboardHref} aria-label="Notifications and workspace">
-                <Bell size={18} aria-hidden="true" />
-                {session.unreadNotifications > 0 && <span className="ds-unread-dot" aria-hidden="true" />}
-              </Link>
+            <div className="ds-desktop-auth">
               <Link className="ds-btn ds-btn-primary ds-btn-sm" href={session.dashboardHref}>
                 <LayoutDashboard size={15} aria-hidden="true" />
-                Dashboard
+                <span>Dashboard</span>
               </Link>
-              <form action={logoutAction}>
+              <form action={logoutAction} className="ds-inline-form">
                 <button className="ds-btn ds-btn-ghost ds-btn-sm" type="submit">
-                  Sign out
+                  <LogOut size={15} aria-hidden="true" />
+                  <span>Sign out</span>
                 </button>
               </form>
             </div>
           ) : (
-            <div className="ds-desktop-auth ds-actions-row">
+            <div className="ds-desktop-auth">
               <Link className="ds-btn ds-btn-ghost ds-btn-sm" href="/login">
                 Sign In
               </Link>
@@ -219,7 +235,7 @@ export function SiteHeaderClient({ session }: { session: HeaderSession }) {
                       Open Workspace
                       {session.unreadNotifications > 0 ? ` (${session.unreadNotifications})` : ''}
                     </Link>
-                    <form action={logoutAction}>
+                    <form action={logoutAction} className="ds-drawer-form">
                       <button className="ds-btn ds-btn-ghost ds-btn-full" type="submit">
                         <LogOut size={16} aria-hidden="true" />
                         Sign out

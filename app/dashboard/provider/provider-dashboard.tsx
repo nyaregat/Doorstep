@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ExternalLink,
   MapPin,
-  MessageSquare,
   Plus,
   Send,
   ShieldCheck,
@@ -18,12 +17,13 @@ import {
 import { ActionForm } from '@/app/action-form';
 import {
   markAllNotificationsReadAction,
-  markMessagesReadAction,
   markNotificationReadAction,
+  proposeQuotationRevisionAction,
   respondToBookingAction,
   sendMessageAction,
   sendQuotationAction,
 } from '@/app/booking-actions';
+import { RealtimeInbox, type InboxThread } from '@/components/messaging/realtime-inbox';
 import { deleteServiceAction, saveProviderProfileAction, saveServiceAction, setServiceActiveAction } from './actions';
 import { AvailabilityManager } from './availability-manager';
 import { PortfolioManager } from './portfolio-manager';
@@ -70,6 +70,16 @@ export type ProviderQuotation = {
   status: string;
 };
 
+export type ProviderQuotationRevision = {
+  id: string;
+  revision_number: number;
+  amount: number | string;
+  currency: string;
+  message: string;
+  status: string;
+  created_at: string;
+};
+
 export type ProviderBooking = {
   id: string;
   customer_id: string;
@@ -84,6 +94,7 @@ export type ProviderBooking = {
   services: EmbeddedRelation<{ name: string }>;
   messages: ProviderMessage[];
   quotations: EmbeddedRelation<ProviderQuotation>;
+  quotationRevisions?: ProviderQuotationRevision[];
 };
 
 export type ProviderNotification = {
@@ -145,6 +156,10 @@ export function ProviderDashboard({
   bookingsError = false,
   notifications = [],
   reviews = [],
+  threads = [],
+  blockedPeerIds = [],
+  initialTab,
+  initialThreadId,
 }: {
   accountName: string;
   profile: ProviderProfile;
@@ -163,23 +178,27 @@ export function ProviderDashboard({
   bookingsError?: boolean;
   notifications?: ProviderNotification[];
   reviews?: ProviderReview[];
+  threads?: InboxThread[];
+  blockedPeerIds?: string[];
+  initialTab?: string;
+  initialThreadId?: string;
 }) {
   const router = useRouter();
   const { notify } = useToast();
   const [busy, startTransition] = useTransition();
-  const [activeTab, setActiveTab] = useState('overview');
+  const validTabs = new Set(['overview', 'requests', 'messages', 'services', 'portfolio', 'availability', 'reviews', 'analytics', 'settings']);
+  const [activeTab, setActiveTab] = useState(initialTab && validTabs.has(initialTab) ? initialTab : 'overview');
   const [requestFilter, setRequestFilter] = useState('all');
   const [editingService, setEditingService] = useState<string | null>(null);
   const [pendingDeleteService, setPendingDeleteService] = useState<Service | null>(null);
   const [locationSetupFeedback, setLocationSetupFeedback] = useState('');
-  const [selectedThreadId, setSelectedThreadId] = useState<string>(bookings[0]?.id || '');
 
   const activeCount = services.filter((service) => service.active).length;
   const pendingCount = bookings.filter((b) => b.status === 'pending' || b.status === 'proposed').length;
   const completedCount = bookings.filter((b) => b.status === 'completed').length;
   const unreadNotifCount = notifications.filter((n) => !n.read_at).length;
-  const unreadMessageCount = bookings.reduce(
-    (sum, b) => sum + (b.messages || []).filter((m) => m.recipient_id === profile.profile_id && !m.read_at).length,
+  const unreadMessageCount = threads.reduce(
+    (sum, t) => sum + t.messages.filter((m) => m.recipient_id === profile.profile_id && !m.read_at).length,
     0,
   );
   const avgRating =
@@ -290,8 +309,6 @@ export function ProviderDashboard({
     if (requestFilter === 'active') return b.status === 'accepted' || b.status === 'in_progress';
     return b.status === requestFilter;
   });
-
-  const activeThread = bookings.find((b) => b.id === selectedThreadId) || bookings[0] || null;
 
   function renderRequestCard(booking: ProviderBooking) {
     const service = unwrapRelation(booking.services);
@@ -423,6 +440,59 @@ export function ProviderDashboard({
             <p className="ds-muted" style={{ fontSize: '0.88rem' }}>
               {quote.message}
             </p>
+            {(booking.quotationRevisions || [])
+              .filter((rev) => rev.status === 'pending')
+              .map((rev) => (
+                <p key={rev.id} className="ds-alert ds-alert-info" style={{ marginTop: 8 }}>
+                  Revised quote #{rev.revision_number} ({formatCurrency(rev.amount, rev.currency)}) is awaiting
+                  customer approval. Original quote remains active until approved.
+                </p>
+              ))}
+            {!['completed', 'cancelled'].includes(booking.status) &&
+              !(booking.quotationRevisions || []).some((rev) => rev.status === 'pending') && (
+                <details style={{ marginTop: 8 }}>
+                  <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.86rem' }}>
+                    Propose revised quote (requires customer approval)
+                  </summary>
+                  <div style={{ marginTop: 10 }}>
+                    <ActionForm action={proposeQuotationRevisionAction} className="ds-form-grid">
+                    <input type="hidden" name="quotation_id" value={quote.id} />
+                    <label className="ds-field">
+                      Revised amount
+                      <input className="ds-input" name="amount" type="number" min="0" step="0.01" required />
+                    </label>
+                    <label className="ds-field">
+                      Currency
+                      <input
+                        className="ds-input"
+                        name="currency"
+                        defaultValue={quote.currency || 'KES'}
+                        minLength={3}
+                        maxLength={3}
+                        required
+                      />
+                    </label>
+                    <label className="ds-field ds-span-2">
+                      Reason for revision
+                      <textarea
+                        className="ds-textarea"
+                        name="message"
+                        minLength={5}
+                        maxLength={2000}
+                        rows={2}
+                        placeholder="Explain scope or material changes for customer approval..."
+                        required
+                      />
+                    </label>
+                      <div>
+                        <button className="ds-btn ds-btn-secondary ds-btn-sm" type="submit">
+                          Submit revision for approval
+                        </button>
+                      </div>
+                    </ActionForm>
+                  </div>
+                </details>
+              )}
           </div>
         )}
 
@@ -695,104 +765,18 @@ export function ProviderDashboard({
           <div>
             <h2>Customer conversations</h2>
             <p className="ds-muted" style={{ fontSize: '0.9rem', marginTop: 4 }}>
-              All conversations stay linked to their service request so scope and pricing details remain clear.
+              Private 1-to-1 conversations with customers, updated in real time.
             </p>
           </div>
 
-          {bookings.length === 0 ? (
-            <EmptyState
-              icon={<MessageSquare size={22} />}
-              title="No conversations yet"
-              description="Once a customer sends a booking or quote request, your message threads appear here."
-            />
-          ) : (
-            <div className="ds-inbox-grid">
-              <div className="ds-inbox-threads">
-                {bookings.map((b) => {
-                  const service = unwrapRelation(b.services);
-                  const unread = (b.messages || []).filter(
-                    (m) => m.recipient_id === profile.profile_id && !m.read_at,
-                  ).length;
-                  const isCurrent = activeThread?.id === b.id;
-                  return (
-                    <button
-                      key={b.id}
-                      type="button"
-                      className={`ds-thread-btn ${isCurrent ? 'is-active' : ''}`}
-                      onClick={() => setSelectedThreadId(b.id)}
-                    >
-                      <div className="ds-actions-row" style={{ justifyContent: 'space-between' }}>
-                        <strong>{b.customer_display_name || 'Customer'}</strong>
-                        {unread > 0 && <Badge tone="amber">{unread}</Badge>}
-                      </div>
-                      <span className="ds-muted" style={{ fontSize: '0.82rem' }}>
-                        {service?.name || 'Service request'} · {b.status.replaceAll('_', ' ')}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeThread && (
-                <div className="ds-card ds-chat-pane">
-                  <div className="ds-panel-head" style={{ borderBottom: '1px solid var(--line)', paddingBottom: 12 }}>
-                    <div>
-                      <strong>{activeThread.customer_display_name || 'Customer'}</strong>
-                      <p className="ds-muted" style={{ fontSize: '0.84rem' }}>
-                        {activeThread.location} · {formatKenyanDateTime(activeThread.preferred_at)}
-                      </p>
-                    </div>
-                    {(activeThread.messages || []).some(
-                      (m) => m.recipient_id === profile.profile_id && !m.read_at,
-                    ) && (
-                      <ActionForm action={markMessagesReadAction}>
-                        <input type="hidden" name="booking_id" value={activeThread.id} />
-                        <button type="submit" className="ds-btn ds-btn-ghost ds-btn-sm">
-                          Mark read
-                        </button>
-                      </ActionForm>
-                    )}
-                  </div>
-
-                  <div className="ds-chat-messages">
-                    {(activeThread.messages || []).length === 0 ? (
-                      <p className="ds-muted" style={{ fontSize: '0.9rem' }}>
-                        No messages yet in this thread. Send a message below to confirm details.
-                      </p>
-                    ) : (
-                      activeThread.messages.map((msg) => (
-                        <div
-                          key={msg.id}
-                          className={`ds-chat-bubble ${msg.sender_id === profile.profile_id ? 'is-mine' : ''}`}
-                        >
-                          <span>{msg.body}</span>
-                          <small>{formatKenyanDateTime(msg.created_at)}</small>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  <ActionForm action={sendMessageAction} className="ds-actions-row">
-                    <input type="hidden" name="booking_id" value={activeThread.id} />
-                    <input type="hidden" name="recipient_id" value={activeThread.customer_id} />
-                    <textarea
-                      className="ds-textarea"
-                      name="body"
-                      maxLength={2000}
-                      rows={2}
-                      placeholder="Reply to customer..."
-                      required
-                      style={{ minHeight: 68 }}
-                    />
-                    <button type="submit" className="ds-btn ds-btn-primary ds-btn-sm">
-                      <Send size={14} aria-hidden="true" />
-                      Send
-                    </button>
-                  </ActionForm>
-                </div>
-              )}
-            </div>
-          )}
+          <RealtimeInbox
+            currentUserId={profile.profile_id}
+            threads={threads}
+            blockedPeerIds={blockedPeerIds}
+            initialThreadId={initialThreadId}
+            emptyTitle="No conversations yet"
+            emptyDescription="Once a customer messages your profile or sends a booking/quote request, threads appear here."
+          />
         </section>
       )}
 

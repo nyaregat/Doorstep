@@ -5,7 +5,14 @@ import { ProviderDashboard, type ProviderBooking, type ProviderNotification, typ
 import { logoutAction } from '../../auth-actions';
 import { hasSupabasePublicConfig } from '@/lib/supabase/config';
 
-export default async function ProviderPage() {
+import type { InboxThread } from '@/components/messaging/realtime-inbox';
+
+export default async function ProviderPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ tab?: string; thread?: string }>;
+}) {
+  const resolvedParams = searchParams ? await searchParams : {};
   if (!hasSupabasePublicConfig()) {
     return (
       <main className="ds-container ds-section">
@@ -122,17 +129,97 @@ export default async function ProviderPage() {
     : { data: null, error: null };
 
   let reviews: ProviderReview[] = [];
+  let blockedPeerIds: string[] = [];
+  let threads: InboxThread[] = [];
+  const revisionsByBooking = new Map<
+    string,
+    Array<{ id: string; revision_number: number; amount: number | string; currency: string; message: string; status: string; created_at: string }>
+  >();
+
   try {
-    const reviewsRes = await supabase
-      .from('reviews')
-      .select('id, rating, comment, created_at')
-      .eq('provider_id', user.id)
-      .order('created_at', { ascending: false });
+    const [reviewsRes, blocksRes, convRes, revRes] = await Promise.all([
+      supabase
+        .from('reviews')
+        .select('id, rating, comment, created_at')
+        .eq('provider_id', user.id)
+        .order('created_at', { ascending: false }),
+      supabase.from('user_blocks').select('blocked_id').eq('blocker_id', user.id),
+      supabase
+        .from('conversations')
+        .select(
+          'id, customer_id, booking_id, last_message_at, profiles!conversations_customer_id_fkey(full_name), bookings(id, status, location, preferred_at, customer_display_name, services(name)), messages(id, conversation_id, booking_id, sender_id, recipient_id, body, message_kind, attachment_path, read_at, created_at)',
+        )
+        .eq('provider_id', user.id)
+        .order('last_message_at', { ascending: false }),
+      supabase
+        .from('quotation_revisions')
+        .select('id, booking_id, revision_number, amount, currency, message, status, created_at')
+        .eq('provider_id', user.id)
+        .order('created_at', { ascending: false }),
+    ]);
     if (!reviewsRes.error && reviewsRes.data) {
       reviews = reviewsRes.data as ProviderReview[];
     }
+    if (!blocksRes.error && blocksRes.data) {
+      blockedPeerIds = blocksRes.data.map((row) => row.blocked_id);
+    }
+    if (!revRes.error && revRes.data) {
+      for (const rev of revRes.data) {
+        const list = revisionsByBooking.get(rev.booking_id) || [];
+        list.push(rev);
+        revisionsByBooking.set(rev.booking_id, list);
+      }
+    }
+    if (!convRes.error && convRes.data) {
+      threads = (convRes.data as unknown as Array<Record<string, unknown>>).map((c) => {
+        const cust = Array.isArray(c.profiles) ? c.profiles[0] : c.profiles;
+        const b = Array.isArray(c.bookings) ? c.bookings[0] : c.bookings;
+        const svc = b && typeof b === 'object' && 'services' in b ? (Array.isArray(b.services) ? b.services[0] : b.services) : null;
+        const custName =
+          (b && typeof b === 'object' && 'customer_display_name' in b && b.customer_display_name
+            ? String(b.customer_display_name)
+            : '') ||
+          (cust && typeof cust === 'object' && 'full_name' in cust && cust.full_name ? String(cust.full_name) : '') ||
+          'Customer';
+        return {
+          id: String(c.id),
+          bookingId: typeof c.booking_id === 'string' ? c.booking_id : null,
+          peerId: String(c.customer_id),
+          peerName: custName,
+          subtitle:
+            svc && typeof svc === 'object' && 'name' in svc
+              ? `${String(svc.name)} · ${String((b as Record<string, unknown>).location || '')}`
+              : 'Direct customer inquiry',
+          statusLabel:
+            b && typeof b === 'object' && 'status' in b ? String(b.status).replaceAll('_', ' ') : undefined,
+          lastMessageAt: String(c.last_message_at || ''),
+          messages: Array.isArray(c.messages) ? c.messages : [],
+        };
+      });
+    }
   } catch {
     reviews = [];
+  }
+
+  const bookingsWithRevisions = ((bookingsResult.data || []) as unknown as ProviderBooking[]).map((b) => ({
+    ...b,
+    quotationRevisions: revisionsByBooking.get(b.id) || [],
+  }));
+
+  if (threads.length === 0 && bookingsWithRevisions.length > 0) {
+    threads = bookingsWithRevisions.map((b) => {
+      const svc = Array.isArray(b.services) ? b.services[0] : b.services;
+      return {
+        id: b.id,
+        bookingId: b.id,
+        peerId: b.customer_id,
+        peerName: b.customer_display_name || 'Customer',
+        subtitle: `${svc?.name || 'Service request'} · ${b.location}`,
+        statusLabel: b.status.replaceAll('_', ' '),
+        lastMessageAt: b.created_at,
+        messages: b.messages || [],
+      };
+    });
   }
 
   return (
@@ -161,10 +248,14 @@ export default async function ProviderPage() {
       portfolioError={Boolean(portfolioResult.error)}
       availability={availabilityResult.data || []}
       availabilityError={Boolean(availabilityResult.error)}
-      bookings={(bookingsResult.data || []) as unknown as ProviderBooking[]}
+      bookings={bookingsWithRevisions}
       bookingsError={Boolean(bookingsResult.error)}
       notifications={(notificationsResult.data || []) as ProviderNotification[]}
       reviews={reviews}
+      threads={threads}
+      blockedPeerIds={blockedPeerIds}
+      initialTab={resolvedParams.tab}
+      initialThreadId={resolvedParams.thread}
     />
   );
 }

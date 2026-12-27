@@ -115,3 +115,36 @@ export async function reviewTrustReportAction(formData: FormData) {
   } catch { saved = false; }
   finish(saved, 'report');
 }
+
+export async function updatePaymentSettingsAction(formData: FormData) {
+  const preferredMethod = String(formData.get('preferred_method') || 'mpesa');
+  const gatewayProvider = String(formData.get('gateway_provider') || 'unselected');
+  const commissionBps = Number(formData.get('commission_bps'));
+  const payoutHoldHours = Number(formData.get('payout_hold_hours'));
+  if (
+    !['mpesa', 'card', 'bank_transfer'].includes(preferredMethod) ||
+    !['unselected', 'paystack', 'flutterwave', 'intasend', 'pesapal', 'safaricom_daraja'].includes(gatewayProvider) ||
+    !Number.isInteger(commissionBps) ||
+    commissionBps < 0 ||
+    commissionBps > 5000 ||
+    !Number.isInteger(payoutHoldHours) ||
+    payoutHoldHours < 0 ||
+    payoutHoldHours > 720
+  ) {
+    finish(false, 'payment');
+  }
+  const { supabase } = await adminClient();
+  let saved = false;
+  try {
+    const { error } = await supabase.rpc('update_payment_settings', {
+      p_preferred_method: preferredMethod,
+      p_gateway_provider: gatewayProvider,
+      p_commission_bps: commissionBps,
+      p_payout_hold_hours: payoutHoldHours,
+    });
+    saved = !error;
+  } catch {
+    saved = false;
+  }
+  finish(saved, 'payment');
+}
