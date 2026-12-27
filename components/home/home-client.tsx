@@ -11,7 +11,7 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
-import { HOMEPAGE_CATEGORIES } from '@/lib/kenya';
+import { HOMEPAGE_CATEGORIES, QUICK_AREA_FILTERS, getCategoryBrowseUrl } from '@/lib/kenya';
 import { Reveal, StaggerGrid, StaggerItem, PageFade } from '@/components/motion';
 import { SearchBar } from '@/components/ui/search-bar';
 import { CategoryCard } from '@/components/cards/category-card';
@@ -102,22 +102,22 @@ export function HomeClient({
                 <span className="ds-eyebrow-dot" aria-hidden="true" />
                 Kenya’s local service marketplace
               </span>
-              <h1>Find trusted help for everything your home needs.</h1>
+              <h1>Find trusted local tradespeople near you.</h1>
               <p className="ds-hero-lead">
-                Discover reliable local professionals for repairs, cleaning, moving and everyday home services.
+                Direct quotes from local professionals for repairs, cleaning, moving and everyday home services.
               </p>
 
               <SearchBar />
 
               <div className="ds-hero-pills">
-                <span>Popular in Kenya:</span>
-                {['Plumbing', 'Electrical', 'Cleaning', 'Carpentry', 'Automotive'].map((term) => (
+                <span>Popular services:</span>
+                {HOMEPAGE_CATEGORIES.map((category) => (
                   <Link
-                    key={term}
+                    key={category.slug}
                     className="ds-chip"
-                    href={`/browse?q=${encodeURIComponent(term)}`}
+                    href={getCategoryBrowseUrl(category)}
                   >
-                    {term}
+                    {category.displayName}
                   </Link>
                 ))}
               </div>
@@ -133,19 +133,6 @@ export function HomeClient({
               </div>
             </div>
 
-            <div className="ds-hero-media">
-              <div className="ds-hero-photo-main">
-                <Image
-                  src="/images/hero-main.jpg"
-                  alt="Skilled Kenyan electrician installing architectural pendant lighting in a sunlit Nairobi home"
-                  fill
-                  priority
-                  sizes="(max-width: 980px) 100vw, 48vw"
-                  style={{ objectFit: 'cover' }}
-                />
-              </div>
-              <div className="ds-hero-caption"><MapPin size={17} aria-hidden="true" /> Built for Kenya · Prices in KES</div>
-            </div>
           </div>
         </section>
 
@@ -199,13 +186,39 @@ export function HomeClient({
               </div>
             </Reveal>
 
-            <StaggerGrid className="ds-pro-grid">
-              {featuredProfessionals.map((pro) => (
-                <StaggerItem key={`${pro.source}-${pro.id}`}>
-                  <ProfessionalCard item={pro} />
-                </StaggerItem>
-              ))}
-            </StaggerGrid>
+            <div className="ds-marketplace-layout">
+              <aside className="ds-marketplace-aside" aria-label="Marketplace filters">
+                <div>
+                  <p className="ds-aside-title">How it works</p>
+                  <ol className="ds-aside-steps">
+                    <li><span>1</span>Describe your job</li>
+                    <li><span>2</span>Request a direct quote</li>
+                    <li><span>3</span>Agree terms directly with your pro</li>
+                  </ol>
+                </div>
+                <div>
+                  <p className="ds-aside-title">Area filters</p>
+                  <div className="ds-aside-links">
+                    {QUICK_AREA_FILTERS.slice(0, 6).map((area) => (
+                      <Link key={area.label} href={area.value ? `/browse?location=${encodeURIComponent(area.value)}` : '/browse'}>
+                        {area.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+                <div className="ds-aside-note">
+                  <ShieldCheck size={17} aria-hidden="true" />
+                  <p>Approval badges appear only on provider records reviewed by Doorstep.</p>
+                </div>
+              </aside>
+              <StaggerGrid className="ds-pro-grid">
+                {featuredProfessionals.map((pro) => (
+                  <StaggerItem key={`${pro.source}-${pro.id}`}>
+                    <ProfessionalCard item={pro} />
+                  </StaggerItem>
+                ))}
+              </StaggerGrid>
+            </div>
           </div>
           </section>
         )}

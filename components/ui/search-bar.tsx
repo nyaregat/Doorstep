@@ -46,7 +46,7 @@ export function SearchBar({
           id={compact ? 'search-service-compact' : 'search-service'}
           name="q"
           list="ds-service-suggestions"
-          placeholder="What service do you need?"
+          placeholder="Service: plumbing, electrical..."
           value={service}
           onChange={(event) => setService(event.target.value)}
         />
@@ -65,7 +65,7 @@ export function SearchBar({
           id={compact ? 'search-location-compact' : 'search-location'}
           name="location"
           list="ds-kenya-locations"
-          placeholder="Your location (e.g. Westlands, Nairobi)"
+          placeholder="Location: Westlands, Nairobi..."
           value={location}
           onChange={(event) => setLocation(event.target.value)}
         />
@@ -76,7 +76,7 @@ export function SearchBar({
         </datalist>
       </div>
       <button className="ds-btn ds-btn-amber" type="submit">
-        Search
+        Search trades
       </button>
     </form>
   );

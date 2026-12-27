@@ -24,6 +24,11 @@ export const KENYAN_LOCATIONS = [
   'Kajiado — Kitengela',
   'Kajiado — Ngong',
   'Machakos — Athi River',
+  'Juja',
+  'Kalimoni',
+  'High Point',
+  'Toll Station',
+  'Ruiru',
   'Nyeri Town',
   'Nanyuki, Laikipia',
   'Naivasha, Nakuru',
@@ -40,6 +45,11 @@ export const QUICK_AREA_FILTERS = [
   { label: 'Nakuru', value: 'Nakuru' },
   { label: 'Eldoret', value: 'Eldoret' },
   { label: 'Thika', value: 'Thika' },
+  { label: 'Juja', value: 'Juja' },
+  { label: 'Kalimoni', value: 'Kalimoni' },
+  { label: 'High Point', value: 'High Point' },
+  { label: 'Toll Station', value: 'Toll Station' },
+  { label: 'Ruiru', value: 'Ruiru' },
 ] as const;
 
 export type HomepageCategory = {
