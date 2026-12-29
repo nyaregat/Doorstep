@@ -984,15 +984,15 @@
 .ds-footer {
   background: var(--brand-block-bg);
   color: var(--brand-block-ink);
-  padding: 64px 0 32px;
-  margin-top: 48px;
+  padding: 48px 0 24px;
+  margin-top: 28px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .ds-footer-grid {
   display: grid;
   grid-template-columns: 1.5fr repeat(3, 1fr);
-  gap: 40px;
+  gap: 32px;
 }
 
 .ds-footer-brand p {
@@ -1054,7 +1054,7 @@
 }
 
 .ds-footer-bottom {
-  margin-top: 44px;
+  margin-top: 32px;
   padding-top: 22px;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;

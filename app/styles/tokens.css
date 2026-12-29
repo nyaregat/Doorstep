@@ -28,14 +28,17 @@
   --brand-block-bg: #173f35;
   --brand-block-ink: #fffdfa;
   --brand-block-muted: #cbd8d2;
-  --shadow-xs: 0 1px 2px rgba(16, 29, 43, 0.05);
-  --shadow-sm: 0 2px 8px rgba(16, 29, 43, 0.06), 0 1px 2px rgba(16, 29, 43, 0.04);
-  --shadow-md: 0 10px 30px -8px rgba(16, 29, 43, 0.1), 0 2px 6px rgba(16, 29, 43, 0.04);
-  --shadow-lg: 0 22px 50px -14px rgba(16, 29, 43, 0.18);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --accent: #e65b35;
+  --accent-hover: #cf4d29;
+  --accent-ink: #ffffff;
+  --shadow-xs: none;
+  --shadow-sm: 0 1px 2px rgba(16, 29, 43, 0.05);
+  --shadow-md: 0 4px 14px -4px rgba(16, 29, 43, 0.08);
+  --shadow-lg: 0 10px 24px -8px rgba(16, 29, 43, 0.12);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
   --font-display-stack: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
   --font-sans-stack: 'Figtree Variable', 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }

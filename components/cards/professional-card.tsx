@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, MapPin } from 'lucide-react';
 import { formatCurrency, getCategoryImage } from '@/lib/kenya';
-import { Badge, VerifiedBadge } from '@/components/ui/badge';
+import { VerifiedBadge } from '@/components/ui/badge';
 import { RatingStars } from '@/components/ui/rating-stars';
 
 export type ProfessionalCardData = {
@@ -25,22 +25,24 @@ export type ProfessionalCardData = {
 };
 
 export function ProfessionalCard({ item }: { item: ProfessionalCardData }) {
+  const hasUploadedImage = Boolean(item.imageUrl);
   const imageSrc = item.imageUrl || getCategoryImage(item.category);
   return (
     <article className="ds-pro-card">
       <div className="ds-pro-media">
         <Image
           src={imageSrc}
-          alt={`${item.businessName} — ${item.category}`}
+          alt={hasUploadedImage ? `${item.businessName} portfolio photo` : `${item.category} service photo`}
           fill
           unoptimized={imageSrc.startsWith('http')}
           sizes="(max-width: 680px) 100vw, (max-width: 1040px) 50vw, 33vw"
           style={{ objectFit: 'cover' }}
         />
-        <div className="ds-pro-media-badges">
-          <Badge tone="navy">Live provider</Badge>
-          {item.source === 'live' && item.verified === true && <VerifiedBadge />}
-        </div>
+        {item.source === 'live' && item.verified === true && (
+          <div className="ds-pro-media-badges">
+            <VerifiedBadge />
+          </div>
+        )}
       </div>
 
       <div className="ds-pro-body">

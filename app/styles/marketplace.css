@@ -37,23 +37,28 @@
 .ds-hero-lead { font-size: clamp(1rem, 1.5vw, 1.18rem); }
 .ds-hero-media { min-width: 0; gap: 10px; }
 .ds-hero-photo-main {
-  aspect-ratio: 5 / 5.8;
-  border-radius: 48% 48% 18px 18px;
-  box-shadow: var(--shadow-md);
+  aspect-ratio: 5 / 5.2;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  box-shadow: none;
 }
 .ds-hero-caption { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .88rem; }
 .ds-hero-caption svg { color: var(--amber-text); }
 .ds-search-bar {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  box-shadow: var(--shadow-sm);
-  border-radius: 14px;
+  box-shadow: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
 }
-.ds-search-bar .ds-btn-amber {
-  background: var(--navy);
-  color: var(--on-navy);
+.ds-search-bar .ds-btn-amber,
+.ds-btn-primary {
+  background: var(--accent, #e65b35);
+  color: var(--accent-ink, #ffffff);
+  border-color: transparent;
 }
-.ds-search-bar .ds-btn-amber:hover:not(:disabled) {
-  background: var(--navy-hover);
+.ds-search-bar .ds-btn-amber:hover:not(:disabled),
+.ds-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover, #cf4d29);
 }
 .ds-home-empty { display: flex; align-items: flex-start; gap: 14px; padding: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .ds-home-empty svg { color: var(--amber-text); flex: none; }
@@ -69,7 +74,7 @@
 .ds-cat-grid > :nth-child(n + 3) {
   grid-column: span 4;
 }
-.ds-cat-card, .ds-pro-card { border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); }
+.ds-cat-card, .ds-pro-card { border: 1px solid var(--line); border-radius: 8px; box-shadow: none; }
 .ds-cat-media { aspect-ratio: 16 / 9; }
 .ds-cat-body { padding: 16px 18px; }
 .ds-cat-icon-pill { background: var(--navy); color: var(--on-navy); }
@@ -83,9 +88,9 @@
 .ds-provider-banner {
   background: var(--navy-soft);
   color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--navy) 18%, var(--line));
+  border: 1px solid var(--line-strong);
   box-shadow: none;
-  border-radius: 20px;
+  border-radius: 8px;
 }
 .ds-provider-banner-copy {
   padding: clamp(36px, 6vw, 72px);

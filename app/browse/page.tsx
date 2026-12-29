@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ArrowLeft, SearchX } from 'lucide-react';
-import { categories as sampleCategories } from '@/lib/catalog';
+import { HOMEPAGE_CATEGORIES } from '@/lib/kenya';
 import { createClient } from '@/lib/supabase/server';
 import { BrowseControls } from './browse-controls';
 import { NearbyResults } from './nearby-results';
@@ -11,8 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { hasSupabasePublicConfig } from '@/lib/supabase/config';
 
 export const metadata: Metadata = {
-  title: 'Explore Services | Doorstep Kenya',
-  description: 'Search trusted local service professionals across Kenyan counties and Nairobi neighbourhoods.',
+  title: 'Browse Fundis in Juja & Nearby | Doorstep',
+  description: 'Search local fundis in Juja and nearby estates, compare starting prices in KES, and send a quote request.',
 };
 
 type Params = Record<string, string | string[] | undefined>;
@@ -72,7 +72,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
   let liveError = false;
   let liveTotal = 0;
   let hasRealReviews = false;
-  let categoryNames = sampleCategories.map(([name]) => name);
+  let categoryNames: string[] = HOMEPAGE_CATEGORIES.map((item) => item.displayName);
 
   const weekdayNumber: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
   const today =
@@ -115,9 +115,17 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
       if (q) query = query.ilike('name', `%${q.replace(/[%_\\]/g, '\\$&')}%`);
       if (location) query = query.ilike('provider_profiles.location', `%${location.replace(/[%_\\]/g, '\\$&')}%`);
       if (category) {
-        const selected = categoryResult.data?.find((item) => item.name === category);
-        if (selected) query = query.eq('provider_profiles.category_id', selected.id);
-        else query = query.eq('provider_profiles.category_id', '00000000-0000-0000-0000-000000000000');
+        const normalizedCategory = category.trim().toLocaleLowerCase();
+        const selected = categoryResult.data?.find(
+          (item) => item.name.trim().toLocaleLowerCase() === normalizedCategory,
+        );
+        if (selected) {
+          query = query.eq('provider_profiles.category_id', selected.id);
+        } else {
+          // Graceful fallback when a launch category (e.g. Masonry or General help) is not yet seeded verbatim.
+          const escaped = normalizedCategory.replace(/[%_\\]/g, '\\$&');
+          query = query.or(`name.ilike.%${escaped}%,description.ilike.%${escaped}%`);
+        }
       }
       if (verifiedOnly) query = query.eq('provider_profiles.verified', true);
       if (maxPrice !== undefined) query = query.lte('starting_price', maxPrice);
@@ -260,11 +268,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       <header className="ds-browse-top">
         <div>
-          <span className="ds-eyebrow">Doorstep Kenya Directory</span>
-          <h1>Browse services &amp; professionals</h1>
+          <h1>Browse fundis in Juja &amp; nearby</h1>
           <p className="ds-muted" style={{ marginTop: 8, maxWidth: '58ch' }}>
-            Search skilled providers across Kenyan counties, towns, and neighbourhoods, compare transparent starting
-            prices in KES, and request bookings or quotes.
+            Compare starting prices in KES, check availability, and send a quote request. Coverage starts in Juja and
+            nearby estates — no online payments or escrow.
           </p>
         </div>
         <Link className="ds-btn ds-btn-secondary" href="/register?role=provider">

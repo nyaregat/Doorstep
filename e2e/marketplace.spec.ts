@@ -9,15 +9,30 @@ test.describe('Doorstep marketplace discovery & profile flows', () => {
 
     await page.goto('/');
     await page.getByLabel('What service do you need?').fill('Plumbing');
-    await page.getByLabel('Your location').fill('Westlands');
+    await page.getByLabel('Your location').fill('Kalimoni');
     await page.getByRole('button', { name: 'Search' }).click();
 
-    await expect(page).toHaveURL(/\/browse\?q=Plumbing&location=Westlands/);
-    await expect(page.getByRole('heading', { name: 'Browse services & professionals' })).toBeVisible();
+    await expect(page).toHaveURL(/\/browse\?q=Plumbing&location=Kalimoni/);
+    await expect(page.getByRole('heading', { name: 'Browse fundis in Juja & nearby' })).toBeVisible({ timeout: 15000 });
 
     await page.goto('/');
-    await page.locator('#explore').getByRole('link', { name: /Electrical/i }).first().click();
-    await expect(page).toHaveURL(/\/browse\?category=Electrical/);
+    for (const [label, expected] of [
+      ['Plumbing', '/browse?category=Plumbing'],
+      ['Electrical', '/browse?category=Electrical'],
+      ['Carpentry', '/browse?category=Carpentry'],
+      ['Masonry', '/browse?category=Masonry'],
+      ['Cleaning', '/browse?category=Cleaning'],
+      ['Moving', '/browse?category=Moving'],
+      ['Gardening', '/browse?category=Gardening'],
+      ['General help', '/browse?category=General+help'],
+    ]) {
+      await expect(page.locator('#explore').getByRole('link', { name: new RegExp(label, 'i') }).first()).toHaveAttribute(
+        'href',
+        expected,
+      );
+    }
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Juja/i);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /hero-main\.jpg/);
     expect(errors).toEqual([]);
   });
 
@@ -29,7 +44,7 @@ test.describe('Doorstep marketplace discovery & profile flows', () => {
 
     await page.goto('/providers/sample-0-0');
     await expect(page).toHaveURL(/\/browse$/);
-    await expect(page.getByRole('heading', { name: 'Browse services & professionals' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Browse fundis in Juja & nearby' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 

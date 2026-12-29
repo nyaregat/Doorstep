@@ -41,10 +41,10 @@ export function CategoryCard({ category }: { category: HomepageCategory }) {
       <div className="ds-cat-media">
         <Image
           src={category.image}
-          alt={`${category.displayName} specialist at work`}
+          alt={category.imageAlt || `${category.displayName} specialist at work`}
           fill
           sizes="(max-width: 420px) 100vw, (max-width: 1040px) 33vw, 25vw"
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: 'cover', objectPosition: category.imagePosition || 'center center' }}
         />
         <span className="ds-cat-icon-pill" aria-hidden="true">
           <Icon size={17} />

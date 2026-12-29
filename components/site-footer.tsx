@@ -10,8 +10,8 @@ export function SiteFooter() {
           <div className="ds-footer-brand">
             <BrandLogo variant="dark" />
             <p>
-              Find trusted professionals. Get things done. Right at your doorstep. Built for Kenya&apos;s skilled
-              trades and everyday home &amp; business needs.
+              Find reliable fundis in Juja and nearby estates. Compare starting prices in KES, check availability, and
+              send a quote request.
             </p>
             <div className="ds-footer-socials" aria-label="Social and contact channels">
               <Link className="ds-footer-social-link" href="/#about" aria-label="Doorstep community">
@@ -74,16 +74,13 @@ export function SiteFooter() {
               <li>
                 <Link href="/report">Report a Concern</Link>
               </li>
-              <li>
-                <Link href="/dashboard/compliance">Staff Compliance</Link>
-              </li>
             </ul>
           </div>
         </div>
 
         <div className="ds-footer-bottom">
-          <span>© 2026 Doorstep Marketplace · Kenya</span>
-          <span>Live ratings and verification badges require real records.</span>
+          <span>© 2026 Doorstep · Starting in Juja and nearby estates</span>
+          <span>No online payments or escrow. Pay fundis directly on agreed terms.</span>
         </div>
       </div>
     </footer>

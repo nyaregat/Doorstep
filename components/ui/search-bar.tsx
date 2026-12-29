@@ -3,8 +3,7 @@
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MapPin, Search } from 'lucide-react';
-import { categories } from '@/lib/catalog';
-import { KENYAN_LOCATIONS } from '@/lib/kenya';
+import { HOMEPAGE_CATEGORIES, KENYAN_LOCATIONS } from '@/lib/kenya';
 
 export function SearchBar({
   defaultService = '',
@@ -51,8 +50,8 @@ export function SearchBar({
           onChange={(event) => setService(event.target.value)}
         />
         <datalist id="ds-service-suggestions">
-          {categories.map(([name]) => (
-            <option key={name} value={name} />
+          {HOMEPAGE_CATEGORIES.map((category) => (
+            <option key={category.slug} value={category.displayName} />
           ))}
         </datalist>
       </div>
@@ -65,7 +64,7 @@ export function SearchBar({
           id={compact ? 'search-location-compact' : 'search-location'}
           name="location"
           list="ds-kenya-locations"
-          placeholder="Your location (e.g. Westlands, Nairobi)"
+          placeholder="Your estate (e.g. Kalimoni, Juja)"
           value={location}
           onChange={(event) => setLocation(event.target.value)}
         />

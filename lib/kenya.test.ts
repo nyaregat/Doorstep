@@ -27,19 +27,23 @@ describe('Kenyan market utilities', () => {
       'Gardening',
       'General help',
     ]);
-    expect(HOMEPAGE_CATEGORIES.every((cat) => cat.image.startsWith('/images/cat-'))).toBe(true);
+    expect(
+      HOMEPAGE_CATEGORIES.every((cat) => cat.image.startsWith('/images/trades/') && cat.image.endsWith('.webp')),
+    ).toBe(true);
     expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[0])).toBe('/browse?category=Plumbing');
-    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[3])).toBe('/browse?q=masonry');
-    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[7])).toBe('/browse?q=general+help');
+    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[3])).toBe('/browse?category=Masonry');
+    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[6])).toBe('/browse?category=Gardening');
+    expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[7])).toBe('/browse?category=General+help');
   });
 
-  it('maps catalog category names to authentic image paths and Kenyan locations', () => {
-    expect(getCategoryImage('Plumbing')).toBe('/images/cat-plumbing.jpg');
-    expect(getCategoryImage('IT support')).toBe('/images/cat-technology.jpg');
-    expect(getCategoryImage('Masonry')).toBe('/images/cat-construction.jpg');
-    expect(getCategoryImage('General help')).toBe('/images/cat-home-repairs.jpg');
+  it('maps catalog category names to authentic image paths and Juja locations', () => {
+    expect(getCategoryImage('Plumbing')).toBe('/images/trades/plumbing.webp');
+    expect(getCategoryImage('Masonry')).toBe('/images/trades/masonry.webp');
+    expect(getCategoryImage('masonry')).toBe('/images/trades/masonry.webp');
+    expect(getCategoryImage('Gardening')).toBe('/images/trades/gardening.webp');
+    expect(getCategoryImage('General help')).toBe('/images/trades/general-helpers.webp');
     expect(getCategoryImage('Unknown')).toBe('/images/cat-other.jpg');
-    expect(KENYAN_LOCATIONS.some((loc) => loc.includes('Westlands'))).toBe(true);
+    expect(KENYAN_LOCATIONS.some((loc) => loc.includes('Juja'))).toBe(true);
   });
 
   it('formats current date in Africa/Nairobi timezone instead of UTC', () => {

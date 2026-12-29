@@ -23,9 +23,12 @@ for (const width of [320, 390, 820, 1440]) {
       }, theme);
       await page.reload();
       await expect(
-        page.getByRole('heading', { name: 'Find trusted help for everything your home needs.' }),
+        page.getByRole('heading', { name: 'Find reliable fundis in Juja and nearby.' }),
       ).toBeVisible();
       await expect(page.getByText(/pre-launch|coming soon|under construction|early access/i)).toHaveCount(0);
+      await expect(page.locator('footer').getByRole('link', { name: 'Staff Compliance' })).toHaveCount(0);
+      await expect(page.locator('footer').getByRole('link', { name: 'Terms & Conditions' })).toHaveAttribute('href', '/terms');
+      await expect(page.locator('footer').getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy();
 
       // Ensure above-the-fold and rendered images load without errors.
