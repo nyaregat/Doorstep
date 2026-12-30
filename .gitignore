@@ -7,3 +7,7 @@ coverage/
 playwright-report/
 test-results/
 .env.local
+
+# Local development caches and Supabase CLI state
+.npm-cache/
+supabase/.temp/

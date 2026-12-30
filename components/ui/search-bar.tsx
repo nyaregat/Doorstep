@@ -64,7 +64,7 @@ export function SearchBar({
           id={compact ? 'search-location-compact' : 'search-location'}
           name="location"
           list="ds-kenya-locations"
-          placeholder="Your estate (e.g. Kalimoni, Juja)"
+          placeholder="Where in Kenya do you need help?"
           value={location}
           onChange={(event) => setLocation(event.target.value)}
         />

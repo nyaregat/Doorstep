@@ -162,7 +162,7 @@ export function AuthForm({
                         autoComplete="address-level2"
                         minLength={2}
                         maxLength={160}
-                        placeholder="e.g. Westlands, Nairobi"
+                        placeholder="e.g. Juja, Kisumu, Mombasa"
                         required
                       />
                       <datalist id="ds-auth-areas">

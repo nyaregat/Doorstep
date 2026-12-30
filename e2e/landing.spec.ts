@@ -23,7 +23,7 @@ for (const width of [320, 390, 820, 1440]) {
       }, theme);
       await page.reload();
       await expect(
-        page.getByRole('heading', { name: 'Find reliable fundis in Juja and nearby.' }),
+        page.getByRole('heading', { name: 'Find trusted professionals for everyday services across Kenya.' }),
       ).toBeVisible();
       await expect(page.getByText(/pre-launch|coming soon|under construction|early access/i)).toHaveCount(0);
       await expect(page.locator('footer').getByRole('link', { name: 'Staff Compliance' })).toHaveCount(0);

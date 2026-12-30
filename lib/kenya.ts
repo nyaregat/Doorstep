@@ -13,14 +13,23 @@ export const KENYAN_LOCATIONS = [
   'Ruiru, Kiambu',
   'Kimbo, Ruiru',
   'Thika Town',
+  'Nairobi CBD',
   'Westlands, Nairobi',
   'Kilimani, Nairobi',
   'Kasarani, Nairobi',
-  'Nairobi CBD',
+  'Mombasa — Nyali',
+  'Mombasa — Bamburi',
+  'Kisumu — Milimani',
+  'Nakuru — Section 58',
+  'Uasin Gishu — Eldoret',
+  'Nyeri Town',
+  'Naivasha, Nakuru',
+  'Machakos — Athi River',
+  'Kajiado — Kitengela',
 ] as const;
 
 export const QUICK_AREA_FILTERS = [
-  { label: 'All Juja & nearby', value: '' },
+  { label: 'All Kenya', value: '' },
   { label: 'Juja', value: 'Juja' },
   { label: 'Kalimoni', value: 'Kalimoni' },
   { label: 'Highpoint', value: 'Highpoint' },
@@ -29,6 +38,11 @@ export const QUICK_AREA_FILTERS = [
   { label: 'Witeithie', value: 'Witeithie' },
   { label: 'Ruiru', value: 'Ruiru' },
   { label: 'Thika', value: 'Thika' },
+  { label: 'Nairobi', value: 'Nairobi' },
+  { label: 'Mombasa', value: 'Mombasa' },
+  { label: 'Kisumu', value: 'Kisumu' },
+  { label: 'Nakuru', value: 'Nakuru' },
+  { label: 'Eldoret', value: 'Eldoret' },
 ] as const;
 
 export type HomepageCategory = {

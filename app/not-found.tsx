@@ -10,7 +10,7 @@ export default function NotFound() {
         </p>
         <h1>We could not find that page</h1>
         <p className="ds-muted">
-          The link may be outdated or the listing may no longer be available. Browse fundis in Juja and nearby estates
+          The link may be outdated or the listing may no longer be available. Browse local professionals across Kenya
           or head back home.
         </p>
         <div className="ds-actions-row" style={{ justifyContent: 'center', paddingTop: 8 }}>

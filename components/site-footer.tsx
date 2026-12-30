@@ -10,8 +10,8 @@ export function SiteFooter() {
           <div className="ds-footer-brand">
             <BrandLogo variant="dark" />
             <p>
-              Find reliable fundis in Juja and nearby estates. Compare starting prices in KES, check availability, and
-              send a quote request.
+              Find local professionals for your home and business needs across Kenya. Compare starting prices in KES,
+              check availability, and send a quote request.
             </p>
             <div className="ds-footer-socials" aria-label="Social and contact channels">
               <Link className="ds-footer-social-link" href="/#about" aria-label="Doorstep community">
@@ -79,7 +79,7 @@ export function SiteFooter() {
         </div>
 
         <div className="ds-footer-bottom">
-          <span>© 2026 Doorstep · Starting in Juja and nearby estates</span>
+          <span>© 2026 Doorstep Kenya · Local services across Kenya</span>
           <span>No online payments or escrow. Pay fundis directly on agreed terms.</span>
         </div>
       </div>

@@ -1118,7 +1118,7 @@ export function ProviderDashboard({
                 minLength={2}
                 maxLength={160}
                 defaultValue={profile.location}
-                placeholder="e.g. Westlands, Nairobi"
+                placeholder="e.g. Juja, Kisumu, Mombasa"
                 required
               />
               <datalist id="ds-provider-areas">

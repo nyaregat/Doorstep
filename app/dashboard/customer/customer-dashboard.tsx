@@ -575,7 +575,7 @@ export function CustomerDashboard({
                     <div className="ds-pro-media">
                       <Image
                         src={getCategoryImage(cat || '')}
-                        alt={pro.business_name}
+                        alt={`${pro.business_name} service photo`}
                         fill
                         sizes="(max-width: 680px) 100vw, 33vw"
                         style={{ objectFit: 'cover' }}

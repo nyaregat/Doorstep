@@ -104,7 +104,7 @@ export function SampleBookingForm({
         <input
           className="ds-input"
           list="ds-sample-areas"
-          placeholder="e.g. Westlands, Nairobi"
+          placeholder="e.g. Juja, Kisumu, Mombasa"
           required
         />
         <datalist id="ds-sample-areas">

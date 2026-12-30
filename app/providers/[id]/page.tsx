@@ -157,7 +157,7 @@ export default async function ProviderProfilePage({ params }: { params: Promise<
           <div className="ds-profile-avatar">
             <Image
               src={heroPhoto}
-              alt={`${profile.business_name} profile showcase`}
+              alt={signedPortfolio.length > 0 ? `${profile.business_name} portfolio photo` : `${categoryName} service photo`}
               fill
               unoptimized={heroPhoto.startsWith('http')}
               sizes="80px"

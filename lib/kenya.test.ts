@@ -36,7 +36,7 @@ describe('Kenyan market utilities', () => {
     expect(getCategoryBrowseUrl(HOMEPAGE_CATEGORIES[7])).toBe('/browse?category=General+help');
   });
 
-  it('maps catalog category names to authentic image paths and Juja locations', () => {
+  it('maps catalog category names to authentic image paths and nationwide location suggestions', () => {
     expect(getCategoryImage('Plumbing')).toBe('/images/trades/plumbing.webp');
     expect(getCategoryImage('Masonry')).toBe('/images/trades/masonry.webp');
     expect(getCategoryImage('masonry')).toBe('/images/trades/masonry.webp');
@@ -44,6 +44,7 @@ describe('Kenyan market utilities', () => {
     expect(getCategoryImage('General help')).toBe('/images/trades/general-helpers.webp');
     expect(getCategoryImage('Unknown')).toBe('/images/cat-other.jpg');
     expect(KENYAN_LOCATIONS.some((loc) => loc.includes('Juja'))).toBe(true);
+    expect(KENYAN_LOCATIONS.some((loc) => loc.includes('Mombasa'))).toBe(true);
   });
 
   it('formats current date in Africa/Nairobi timezone instead of UTC', () => {

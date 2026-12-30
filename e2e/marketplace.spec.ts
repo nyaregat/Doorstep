@@ -13,7 +13,7 @@ test.describe('Doorstep marketplace discovery & profile flows', () => {
     await page.getByRole('button', { name: 'Search' }).click();
 
     await expect(page).toHaveURL(/\/browse\?q=Plumbing&location=Kalimoni/);
-    await expect(page.getByRole('heading', { name: 'Browse fundis in Juja & nearby' })).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('heading', { name: 'Browse local professionals across Kenya' })).toBeVisible({ timeout: 15000 });
 
     await page.goto('/');
     for (const [label, expected] of [
@@ -31,7 +31,7 @@ test.describe('Doorstep marketplace discovery & profile flows', () => {
         expected,
       );
     }
-    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Juja/i);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Doorstep Kenya/i);
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /hero-main\.jpg/);
     expect(errors).toEqual([]);
   });
@@ -44,7 +44,7 @@ test.describe('Doorstep marketplace discovery & profile flows', () => {
 
     await page.goto('/providers/sample-0-0');
     await expect(page).toHaveURL(/\/browse$/);
-    await expect(page.getByRole('heading', { name: 'Browse fundis in Juja & nearby' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Browse local professionals across Kenya' })).toBeVisible();
     expect(errors).toEqual([]);
   });
 

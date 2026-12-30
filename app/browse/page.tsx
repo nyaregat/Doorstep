@@ -11,8 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { hasSupabasePublicConfig } from '@/lib/supabase/config';
 
 export const metadata: Metadata = {
-  title: 'Browse Fundis in Juja & Nearby | Doorstep',
-  description: 'Search local fundis in Juja and nearby estates, compare starting prices in KES, and send a quote request.',
+  title: 'Browse Local Professionals Across Kenya | Doorstep',
+  description: 'Search local professionals across Kenya, compare starting prices in KES, and send a quote request.',
 };
 
 type Params = Record<string, string | string[] | undefined>;
@@ -112,7 +112,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
         )
         .eq('active', true);
 
-      if (q) query = query.ilike('name', `%${q.replace(/[%_\\]/g, '\\$&')}%`);
+      if (q) {
+        const escapedQuery = q.replace(/[%_\\]/g, '\\$&');
+        query = query.or(`name.ilike.%${escapedQuery}%,description.ilike.%${escapedQuery}%`);
+      }
       if (location) query = query.ilike('provider_profiles.location', `%${location.replace(/[%_\\]/g, '\\$&')}%`);
       if (category) {
         const normalizedCategory = category.trim().toLocaleLowerCase();
@@ -268,10 +271,10 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
 
       <header className="ds-browse-top">
         <div>
-          <h1>Browse fundis in Juja &amp; nearby</h1>
+          <h1>Browse local professionals across Kenya</h1>
           <p className="ds-muted" style={{ marginTop: 8, maxWidth: '58ch' }}>
-            Compare starting prices in KES, check availability, and send a quote request. Coverage starts in Juja and
-            nearby estates — no online payments or escrow.
+            Compare starting prices in KES, check availability, and send a quote request. Results depend on live
+            provider availability in the service and location you enter — no online payments or escrow.
           </p>
         </div>
         <Link className="ds-btn ds-btn-secondary" href="/register?role=provider">
@@ -334,7 +337,7 @@ export default async function BrowsePage({ searchParams }: { searchParams: Promi
               <EmptyState
                 icon={<SearchX size={22} />}
                 title="No live listings match yet"
-                description="Try expanding your Kenyan area filter, increasing your budget ceiling, or clearing filters."
+                description="Try broadening your service or location search, increasing your budget ceiling, or clearing filters."
                 actionLabel="Clear all filters"
                 actionHref="/browse"
               />

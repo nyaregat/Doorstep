@@ -11,14 +11,14 @@ import { SiteFooter } from '@/components/site-footer';
 const configuredSiteUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
 
 export const metadata: Metadata = {
-  title: 'Doorstep — Find Reliable Fundis in Juja and Nearby',
+  title: 'Doorstep Kenya — Find Reliable Local Professionals',
   description:
-    'Find reliable fundis in Juja and nearby estates. Compare starting prices in KES, check availability, and send a quote request for plumbing, electrical, carpentry, masonry, cleaning, moving, gardening, and general help.',
+    'Find reliable professionals for everyday services across Kenya. Compare starting prices in KES, check availability, and send a quote request for home repairs, maintenance, cleaning, moving, and more.',
   metadataBase: new URL(configuredSiteUrl || 'http://localhost:3000'),
   openGraph: {
-    title: 'Doorstep — Find Reliable Fundis in Juja and Nearby',
+    title: 'Doorstep Kenya — Find Reliable Local Professionals',
     description:
-      'Compare starting prices in KES, check availability, and send a quote request to approved fundis in Juja and nearby estates.',
+      'Connect with local service professionals across Kenya for repairs, maintenance, cleaning, moving, and other everyday needs.',
     type: 'website',
     locale: 'en_KE',
     siteName: 'Doorstep',
@@ -27,15 +27,15 @@ export const metadata: Metadata = {
         url: '/images/hero-main.jpg',
         width: 1200,
         height: 630,
-        alt: 'Doorstep — Local fundis in Juja and nearby estates',
+        alt: 'Doorstep — Local service professionals across Kenya',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Doorstep — Find Reliable Fundis in Juja and Nearby',
+    title: 'Doorstep Kenya — Find Reliable Local Professionals',
     description:
-      'Compare starting prices in KES, check availability, and send a quote request to approved fundis in Juja and nearby estates.',
+      'Connect with local service professionals across Kenya for repairs, maintenance, cleaning, moving, and other everyday needs.',
     images: ['/images/hero-main.jpg'],
   },
 };

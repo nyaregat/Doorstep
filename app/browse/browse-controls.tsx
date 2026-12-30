@@ -91,7 +91,7 @@ export function BrowseControls({
           name="location"
           maxLength={80}
           defaultValue={values.location}
-          placeholder="e.g. Westlands, Nyali"
+          placeholder="e.g. Juja, Kisumu, Mombasa"
           list="ds-browse-areas"
         />
         <datalist id="ds-browse-areas">
