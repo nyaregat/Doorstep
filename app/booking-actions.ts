@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
+import { resolveMessagingBlockCheck } from '@/lib/messaging-validation';
 
 export type BookingActionResult = { error?: string; message?: string; conversationId?: string };
 
@@ -179,11 +180,15 @@ export async function sendMessageAction(formData: FormData): Promise<BookingActi
     const context = await signedIn();
     if (!context) return { error: 'Sign in to message the other participant.' };
 
-    const { data: blocked } = await context.supabase.rpc('is_messaging_blocked', {
+    const { data: blocked, error: blockCheckError } = await context.supabase.rpc('is_messaging_blocked', {
       p_a: context.user.id,
       p_b: recipientId,
     });
-    if (blocked === true) {
+    const blockCheck = resolveMessagingBlockCheck(blocked, blockCheckError);
+    if (blockCheck === 'unavailable') {
+      return { error: 'Messaging is temporarily unavailable. Please try again shortly.' };
+    }
+    if (blockCheck === 'blocked') {
       return { error: 'Messaging is unavailable because one of the participants has blocked this conversation.' };
     }
 
@@ -228,11 +233,15 @@ export async function startConversationAction(formData: FormData): Promise<Booki
     if (context.role !== 'customer') return { error: 'Only customer accounts can start a provider inquiry.' };
     if (context.user.id === providerId) return { error: 'You cannot message your own profile.' };
 
-    const { data: blocked } = await context.supabase.rpc('is_messaging_blocked', {
+    const { data: blocked, error: blockCheckError } = await context.supabase.rpc('is_messaging_blocked', {
       p_a: context.user.id,
       p_b: providerId,
     });
-    if (blocked === true) {
+    const blockCheck = resolveMessagingBlockCheck(blocked, blockCheckError);
+    if (blockCheck === 'unavailable') {
+      return { error: 'Messaging is temporarily unavailable. Please try again shortly.' };
+    }
+    if (blockCheck === 'blocked') {
       return { error: 'Messaging is unavailable because one of the participants has blocked this conversation.' };
     }
 

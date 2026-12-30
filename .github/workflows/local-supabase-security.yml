@@ -1,0 +1,136 @@
+name: Local Supabase security validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-supabase-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_VERSION: '20'
+      SUPABASE_CLI_VERSION: '2.113.0'
+
+    steps:
+      - name: Check out the reviewed revision
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: ${{ env.SUPABASE_CLI_VERSION }}
+
+      - name: Install JavaScript dependencies
+        run: npm ci
+
+      - name: Verify local-only migration inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f supabase/config.toml
+          test -f supabase/migrations/202612240001_provider_approval.sql
+          test -f supabase/migrations/202612260001_messaging_quotations_payments.sql
+          test -f supabase/migrations/202612270001_messaging_security_hardening.sql
+          if grep -RniE 'vgkpmniqbquahunreojw|supabase\.co|SUPABASE_SERVICE_ROLE|service_role' \
+            supabase/config.toml supabase/migrations supabase/tests; then
+            echo 'Production project references or service-role material found in local test inputs.' >&2
+            exit 1
+          fi
+
+      - name: Start the isolated Supabase stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase start > "$RUNNER_TEMP/supabase-start.log" 2>&1
+          supabase status -o env > "$RUNNER_TEMP/supabase.env"
+          api_url=$(grep '^API_URL=' "$RUNNER_TEMP/supabase.env" | cut -d= -f2- | tr -d '"')
+          anon_key=$(grep '^ANON_KEY=' "$RUNNER_TEMP/supabase.env" | cut -d= -f2- | tr -d '"')
+          db_url=$(grep '^DB_URL=' "$RUNNER_TEMP/supabase.env" | cut -d= -f2- | tr -d '"')
+          test -n "$api_url"; test -n "$anon_key"; test -n "$db_url"
+          {
+            echo "LOCAL_SUPABASE_URL=$api_url"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$api_url"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$anon_key"
+            echo "LOCAL_DATABASE_URL=$db_url"
+          } >> "$GITHUB_ENV"
+
+      - name: Wait for local Postgres, Auth and Storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..30}; do
+            if pg_isready -d "$LOCAL_DATABASE_URL" >/dev/null 2>&1 \
+              && curl --fail --silent "$LOCAL_SUPABASE_URL/auth/v1/health" >/dev/null \
+              && curl --fail --silent "$LOCAL_SUPABASE_URL/storage/v1/status" >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Local Supabase health checks did not complete.' >&2
+          exit 1
+
+      - name: Apply the complete migration sequence locally
+        run: supabase db reset --local
+
+      - name: Verify local migration history
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql "$LOCAL_DATABASE_URL" -v ON_ERROR_STOP=1 -Atc \
+            "select version from supabase_migrations.schema_migrations order by version;" \
+            | tee "$RUNNER_TEMP/migration-history.txt"
+          for version in 202612240001 202612260001 202612270001; do
+            grep -q "^$version" "$RUNNER_TEMP/migration-history.txt"
+          done
+
+      - name: Run SQL security tests with synthetic fixtures
+        run: supabase test db --local supabase/tests
+
+      - name: Run application checks
+        run: |
+          npm run typecheck
+          npm run lint
+          npm test -- --run
+          npm run build
+
+      - name: Install the configured Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E checks against the local stack
+        env:
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3002
+        run: npm run test:e2e
+
+      - name: Capture allowlisted local diagnostics on failure
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo 'service<TAB>health-state'
+            docker ps -a --format '{{.Names}}\t{{.Status}}' \
+              | awk 'tolower($1) ~ /supabase|doorstep/ { print }'
+          } > "$RUNNER_TEMP/supabase-service-health.txt"
+
+      - name: Upload non-secret validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-supabase-security-results
+          path: |
+            ${{ runner.temp }}/migration-history.txt
+            ${{ runner.temp }}/supabase-service-health.txt
+            test-results/
+          if-no-files-found: ignore
+
+      - name: Stop the isolated Supabase stack
+        if: always()
+        run: supabase stop --no-backup
